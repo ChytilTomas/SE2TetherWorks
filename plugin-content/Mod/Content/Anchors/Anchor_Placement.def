@@ -1,0 +1,12 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PlacementDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "d3422197-f5d3-53d2-8eb0-06bba1ad4975",
+    "AutoRotateFace": "Backward"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockKindDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "2b91fb3b-bbb6-56a4-b54b-50e7620a9b6e",
+    "Name": "TW_Anchor",
+    "Description": "TW_AnchorDesc",
+    "OrderingPriority": 0,
+    "BlockGroups": [
+      {
+        "Key": "dc016965-5e51-59c6-8863-0cb35ff45588",
+        "Value": "57f3fb2a-dfa3-528e-b7b3-58c6ba60dab4"
+      }
+    ]
+  }
+}

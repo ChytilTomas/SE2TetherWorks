@@ -1,0 +1,48 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0"
+  },
+  "$Type": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "d8492017-0842-5fee-9407-ac1ee5464f10",
+    "TagSlots": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "WinchBlockToolComponent",
+          "$Value": "d1573096-d74c-57f4-91d5-b079c0d8eaad"
+        }
+      ]
+    },
+    "Components": {
+      "$DeltaEncoded": true,
+      "Keys": [
+        "bc60ce49-314f-4fc3-b315-c9ae4b9f2601",
+        "d9684892-4483-405c-8f35-d0b0150f5299",
+        "d1573096-d74c-57f4-91d5-b079c0d8eaad"
+      ],
+      "Changed": [
+        {
+          "Kind": "Update",
+          "Index": 0,
+          "Value": {
+            "Definition": "295c7dd0-93b5-5aff-b26b-15f05ad0eac9"
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 2,
+          "Value": {
+            "Definition": null,
+            "Type": "SE2TetherWorks:SE2TetherWorks.Game.WinchBlockToolComponent"
+          }
+        }
+      ],
+      "Removed": []
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.BreakableBlockDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "b2fbf26c-d832-586a-9ea3-82c81e5f9026",
+    "CriticalFractures": [
+      {
+        "Id": "Fracture_03"
+      }
+    ]
+  }
+}

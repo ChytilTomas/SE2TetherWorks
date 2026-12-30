@@ -1,0 +1,24 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0"
+  },
+  "$Type": "Game2:Keen.Game2.Client.GameSystems.PlayerControl.PlayerControllerDefinitionObjectBuilder",
+  "$Value": {
+    "InputHandlers": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": {
+            "Type": "SE2TetherWorks:SE2TetherWorks.Game.WinchBlockToolControllableComponent",
+            "SpecificKey": null
+          },
+          "$Value": "4f6f04c6-8fb2-5b90-90e1-801e50fc1298"
+        }
+      ]
+    }
+  }
+}

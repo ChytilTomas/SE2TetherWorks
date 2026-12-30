@@ -1,0 +1,29 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0"
+  },
+  "$Type": "VRage:Keen.VRage.Core.Game.Definitions.PrefabDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "dc26bfc2-df5e-5c3c-a74e-f405c823c470",
+    "_entity": {
+      "Definition": "9329a7de-7e61-53b2-8e95-3811c87d1e0c",
+      "ObjectBuilders": {
+        "$DeltaEncoded": true,
+        "Keys": [
+          "0e57d8e6-87bb-526c-afb3-2a5db968a6d7"
+        ],
+        "Changed": [
+          {
+            "Kind": "Insert",
+            "Index": 0,
+            "Value": null
+          }
+        ],
+        "Removed": []
+      }
+    }
+  }
+}

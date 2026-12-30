@@ -1,0 +1,22 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.Library.Localization.CultureInfoAssetDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "d64ca618-fb7e-5e12-b61f-f4b7aa36257b",
+    "CultureId": "f59b9226-51d4-4fe7-9479-dfd24c60a387",
+    "Resources": [
+      {
+        "Key": "ad3cc0b6-a12c-511f-873a-c5f3a7b8ca52",
+        "Value": {
+          "ContentId": "TetherWorks",
+          "Asset": "{G}17319100-4939-5fdf-9fb9-da3a5bc4df56"
+        }
+      }
+    ]
+  }
+}

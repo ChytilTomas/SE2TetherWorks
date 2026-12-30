@@ -1,0 +1,22 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.PowerableBlockDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "4f32561e-66a9-5661-94be-5229285ce0f2",
+    "UIData": {
+      "Name": "TW_WinchMedium",
+      "Icon": "{G}f7cfd986-e909-51bd-b9e9-010a549b1317"
+    },
+    "Recipe": "bc3caaa2-9c0b-5e7c-987f-185ea33f1e7a",
+    "BlockKind": "3a98ac6b-affd-59c5-8e51-d96c80c730fe",
+    "PCU": 500,
+    "PlacerDefinition": "681c3a08-dc06-5d84-b3f9-e0ba01a02702",
+    "MountPointGeneratorSettings": {
+      "Directions": "Forward"
+    }
+  }
+}

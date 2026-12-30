@@ -1,0 +1,66 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.CubeBlockRecipeDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "b71b24cd-662b-53c6-8b95-7a406a0e065a",
+    "CriticalItems": [
+      {
+        "Key": "200c1d09-02ae-5ee5-813e-b1bd3dcca244",
+        "Value": {
+          "Item": "292eba9e-e5f8-4951-8038-e476a677b584",
+          "Amount": 2
+        }
+      },
+      {
+        "Key": "b79e3ca5-fac5-568a-87ce-fddbf6428c56",
+        "Value": {
+          "Item": "13fe6b89-4d27-4291-88c0-d0ba06065fa0",
+          "Amount": 2
+        }
+      },
+      {
+        "Key": "a93bdf69-66c0-576d-9e6a-30fc31d7d9f4",
+        "Value": {
+          "Item": "bbf8a94d-da71-407f-9910-335a3591cad5",
+          "Amount": 10
+        }
+      },
+      {
+        "Key": "2152a42c-6b3b-584b-ae28-a75f5aae176b",
+        "Value": {
+          "Item": "292eba9e-e5f8-4951-8038-e476a677b584",
+          "Amount": 6
+        }
+      }
+    ],
+    "OptionalItems": [
+      {
+        "Key": "a6e9dcd0-8de7-50ce-97d3-48c8f714c99d",
+        "Value": {
+          "Item": "292eba9e-e5f8-4951-8038-e476a677b584",
+          "Amount": 2
+        }
+      },
+      {
+        "Key": "2e112a49-94ca-506e-8220-0f33ba229900",
+        "Value": {
+          "Item": "824e331b-a798-479e-9276-5d35dc02df35",
+          "Amount": 2
+        }
+      },
+      {
+        "Key": "7c96ceda-37ef-54db-92c7-ab53f0240a19",
+        "Value": {
+          "Item": "bbf8a94d-da71-407f-9910-335a3591cad5",
+          "Amount": 2
+        }
+      }
+    ],
+    "BuildTimePerItem": 1630000
+  }
+}

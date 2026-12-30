@@ -1,0 +1,30 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.Core.Game.Definitions.PrefabDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "4f6f04c6-8fb2-5b90-90e1-801e50fc1298",
+    "_entity": {
+      "Definition": "4ff65864-9fce-538e-8c0e-3c3ef5f936a9",
+      "ObjectBuilders": [
+        {
+          "Key": "2e879b60-2971-56c2-88dd-58e15a84e99b",
+          "Value": {
+            "$Type": "Game2:Keen.Game2.Client.GameSystems.EntityAdapterObjectBuilder"
+          }
+        },
+        {
+          "Key": "13734360-44cd-5e20-af41-cfefd897c7da",
+          "Value": {
+            "$Type": "Game2:Keen.Game2.Client.GameSystems.PlayerControl.PlayerInput.InputHandlers.InputHandlerObjectBuilder"
+          }
+        }
+      ],
+      "DebugName": "Root"
+    }
+  }
+}

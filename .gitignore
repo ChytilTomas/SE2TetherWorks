@@ -1,0 +1,5 @@
+bin/
+obj/
+.vs/
+*.user
+Game2Dir.local.props

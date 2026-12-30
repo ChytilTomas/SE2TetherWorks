@@ -1,0 +1,50 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.Toolbar.BlockActionsUIConfigurationObjectBuilder",
+  "$Value": {
+    "Icons": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "WinchBlockToolAction",
+          "$Value": "{G}7231272f-a1d3-42a2-a3f9-33cacdfe6209"
+        }
+      ]
+    },
+    "HighlightIcons": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "WinchBlockToolAction",
+          "$Value": "{G}aa5af32a-26ed-44a9-9700-54a2f36a9dbd"
+        }
+      ]
+    },
+    "Overlays": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "WinchBlockToolAction",
+          "$Value": "{G}7231272f-a1d3-42a2-a3f9-33cacdfe6209"
+        }
+      ]
+    },
+    "HighlightOverlays": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "WinchBlockToolAction",
+          "$Value": "{G}aa5af32a-26ed-44a9-9700-54a2f36a9dbd"
+        }
+      ]
+    }
+  }
+}

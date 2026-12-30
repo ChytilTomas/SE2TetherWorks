@@ -1,0 +1,68 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0"
+  },
+  "$Type": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "e4ed5faf-c656-529b-9a40-9285297cce99",
+    "TagSlots": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "AnchorBlockComponent",
+          "$Value": "0e57d8e6-87bb-526c-afb3-2a5db968a6d7"
+        }
+      ]
+    },
+    "Components": {
+      "$DeltaEncoded": true,
+      "Keys": [
+        "b7bf405c-71aa-46a1-a5ec-4c690f2ab7e3",
+        "e58b8f69-45da-40d4-82b0-f1a82564a53a",
+        "786ef564-3cbf-4509-a58c-ad19243fffc1",
+        "a1687822-b4c2-4bcb-961e-3e44fae3221d",
+        "d358358e-30b3-484a-b8b8-2e5568c7298b",
+        "7a7762eb-c3ed-466b-b09c-336b5073251c",
+        "1b938f02-30d8-4cc7-8fa7-df3ad5686048",
+        "bc5652a0-1296-4040-adc3-a2b9c35d5afc",
+        "0e57d8e6-87bb-526c-afb3-2a5db968a6d7"
+      ],
+      "Changed": [
+        {
+          "Kind": "Update",
+          "Index": 2,
+          "Value": {
+            "Definition": "15860a47-64ad-5b8e-935e-075ff71ac806"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 4,
+          "Value": {
+            "Definition": "4c80046e-9916-51a3-abac-8087a3a9f131"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 7,
+          "Value": {
+            "Definition": "efc8982c-76c4-5a4b-b46d-334c244f94b9"
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 8,
+          "Value": {
+            "Definition": null,
+            "Type": "SE2TetherWorks:SE2TetherWorks.Game.AnchorBlockComponent"
+          }
+        }
+      ],
+      "Removed": []
+    }
+  }
+}

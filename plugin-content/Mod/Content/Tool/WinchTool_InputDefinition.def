@@ -1,0 +1,19 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Client.GameSystems.PlayerControl.PlayerInput.InputHandlers.BlockTools.BlockPistonToolInputHandlerDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "90cb3ac0-79e9-587c-b0d6-99409963e0bf",
+    "InputContextDefinition": "c9a80415-b6aa-4b05-8daf-8403c2a26ac0",
+    "ToolPrimary": "7dff0428-9066-423e-abb6-0561ffe02ce1",
+    "ToolSecondary": "f1789abd-986b-464a-9c2a-7ebd13c53c25",
+    "ToolTertiary": null,
+    "ToolPrimaryHint": "TW_Extend",
+    "ToolSecondaryHint": "TW_Retract",
+    "ToolTertiaryHint": ""
+  }
+}

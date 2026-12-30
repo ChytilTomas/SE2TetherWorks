@@ -1,0 +1,21 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.Tools.BlockToolsDefinitionObjectBuilder",
+  "$Value": {
+    "ToolPrefabs": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "SE2TetherWorks:SE2TetherWorks.Game.WinchBlockToolAction",
+          "$Value": "15dcdd5b-9be5-5c4c-b13f-854a453e2c2f"
+        }
+      ]
+    }
+  }
+}

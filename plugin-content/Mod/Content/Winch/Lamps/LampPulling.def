@@ -1,0 +1,20 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "VRage:Keen.VRage.Core.Render.Materials.Templates.ColorIndicatorMaterialDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "b4af5a0b-e0bd-5621-8068-c3798604cb2c",
+    "DefaultState": "394d2de7-637d-4c16-bde0-51261fc40e00",
+    "PinTextures": false,
+    "CustomTexelDensity": null,
+    "Color": {
+      "PackedValue": 4286535424
+    },
+    "Emissivity": 20,
+    "AnimationParameters": null
+  }
+}

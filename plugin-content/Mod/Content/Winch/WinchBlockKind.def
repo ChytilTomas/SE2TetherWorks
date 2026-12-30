@@ -1,0 +1,21 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.BlockKindDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "3a98ac6b-affd-59c5-8e51-d96c80c730fe",
+    "Name": "TW_Winch",
+    "Description": "TW_WinchDesc",
+    "OrderingPriority": 0,
+    "BlockGroups": [
+      {
+        "Key": "715dd98a-c89c-50c7-b77e-c801efae32b3",
+        "Value": "f227339b-8231-55b4-9965-ac54ce54d73e"
+      }
+    ]
+  }
+}

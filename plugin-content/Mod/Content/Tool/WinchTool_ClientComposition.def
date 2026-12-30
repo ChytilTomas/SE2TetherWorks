@@ -1,0 +1,40 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0"
+  },
+  "$Type": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "b5915848-8c00-56be-90c4-e75339633547",
+    "TagSlots": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "BlockToolControllableBaseComponent",
+          "$Value": "6c1c672b-eecb-57c2-b4b3-3666a054376a"
+        }
+      ]
+    },
+    "Components": {
+      "$DeltaEncoded": true,
+      "Keys": [
+        "d9684892-4483-405c-8f35-d0b0150f5299",
+        "6c1c672b-eecb-57c2-b4b3-3666a054376a"
+      ],
+      "Changed": [
+        {
+          "Kind": "Insert",
+          "Index": 1,
+          "Value": {
+            "Definition": "1cbbbaa3-7a1e-4f12-8f09-6913dcecffef",
+            "Type": "SE2TetherWorks:SE2TetherWorks.Game.WinchBlockToolControllableComponent"
+          }
+        }
+      ],
+      "Removed": []
+    }
+  }
+}

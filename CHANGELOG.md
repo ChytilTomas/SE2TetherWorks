@@ -1,0 +1,12 @@
+# Changelog
+
+## 0.9.0 - first release, alpha
+
+For Space Engineers 2 4.1.1.97, single player.
+
+- Three winches (1 m, 1.5 m, 3 m) with a physically simulated steel cable of 25, 100 and 250 m.
+- A magnetic head that locks on to other grids and to the ground, and three anchors for precise locking.
+- Cables lie on, slide over and wrap around grids and terrain, pull on both ends, and break when overloaded or shot.
+- Motor, brake, magnet and cable each have their own limit. A broken cable is repaired by welding the winch.
+- Control panel, toolbar, block groups, timers and event controllers.
+- Cables, held heads and settings are saved with the world.

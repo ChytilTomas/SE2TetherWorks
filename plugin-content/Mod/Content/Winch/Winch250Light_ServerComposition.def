@@ -1,0 +1,65 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0"
+  },
+  "$Type": "VRage:Keen.VRage.DCS.Definitions.EntityCompositeDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "8d0e09a5-b55b-5ab4-bca4-8a7a9eb16ac3",
+    "TagSlots": {
+      "$DeltaEncoded": true,
+      "RemovedKeys": [],
+      "ModifiedKeys": [
+        {
+          "$Key": "WinchBlockComponent",
+          "$Value": "c4853108-af34-523d-b169-ac443a107913"
+        }
+      ]
+    },
+    "Components": {
+      "$DeltaEncoded": true,
+      "Keys": [
+        "b7bf405c-71aa-46a1-a5ec-4c690f2ab7e3",
+        "e58b8f69-45da-40d4-82b0-f1a82564a53a",
+        "d358358e-30b3-484a-b8b8-2e5568c7298b",
+        "bc5652a0-1296-4040-adc3-a2b9c35d5afc",
+        "4f2bc5f9-6a6d-4347-a1eb-5937cbce6727",
+        "c4853108-af34-523d-b169-ac443a107913"
+      ],
+      "Changed": [
+        {
+          "Kind": "Update",
+          "Index": 2,
+          "Value": {
+            "Definition": "0142ef84-52a2-5ae6-87b7-2c202a7e25fd"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 3,
+          "Value": {
+            "Definition": "b2fbf26c-d832-586a-9ea3-82c81e5f9026"
+          }
+        },
+        {
+          "Kind": "Update",
+          "Index": 4,
+          "Value": {
+            "Definition": "79bc5471-312a-5ba0-9189-80c3d61f51d5"
+          }
+        },
+        {
+          "Kind": "Insert",
+          "Index": 5,
+          "Value": {
+            "Definition": null,
+            "Type": "SE2TetherWorks:SE2TetherWorks.Game.WinchBlockComponent"
+          }
+        }
+      ],
+      "Removed": []
+    }
+  }
+}

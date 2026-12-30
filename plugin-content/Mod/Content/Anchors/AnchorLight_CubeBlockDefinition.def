@@ -1,0 +1,21 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.CubeBlockDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "15860a47-64ad-5b8e-935e-075ff71ac806",
+    "UIData": {
+      "Name": "TW_AnchorLight",
+      "Icon": "{G}8decce53-5cf1-5bcd-b35f-4d7e38040be1"
+    },
+    "PlacerDefinition": "d3422197-f5d3-53d2-8eb0-06bba1ad4975",
+    "MountPointGeneratorSettings": {
+      "Directions": "Backward, Left, Right, Up, Down"
+    },
+    "Recipe": "6556626a-601c-58e8-8770-9af9922806de",
+    "BlockKind": "2b91fb3b-bbb6-56a4-b54b-50e7620a9b6e"
+  }
+}

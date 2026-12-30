@@ -1,0 +1,21 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.StreamedUI.Categories.SubcategoryDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "a5b72aea-b3b4-5db0-8941-e32885dd1e90",
+    "Name": "TW_Winches",
+    "Tooltip": "TW_WinchesTip",
+    "Order": 0,
+    "Categories": [
+      {
+        "Key": "6dad3a8d-3eef-51d4-ac34-52664674a735",
+        "Value": "aaae53c0-fd61-4c1b-bc68-b50b37df36f7"
+      }
+    ]
+  }
+}

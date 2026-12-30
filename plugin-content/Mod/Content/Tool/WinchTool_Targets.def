@@ -1,0 +1,26 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.Tools.BlockToolTargetsDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "295c7dd0-93b5-5aff-b26b-15f05ad0eac9",
+    "TargetMustHaves": {
+      "$DeltaEncoded": true,
+      "Keys": [
+        "c67789d2-5342-517d-ba04-b282c6bcd3a2"
+      ],
+      "Changed": [
+        {
+          "Kind": "Insert",
+          "Index": 0,
+          "Value": "SE2TetherWorks:SE2TetherWorks.Game.WinchBlockComponent"
+        }
+      ],
+      "Removed": []
+    }
+  }
+}

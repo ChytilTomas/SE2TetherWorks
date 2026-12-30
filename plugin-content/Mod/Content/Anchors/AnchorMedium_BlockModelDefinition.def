@@ -1,0 +1,1336 @@
+{
+  "$Bundles": {
+    "Game2": "4.1.1.97",
+    "SE2TetherWorks": "1.0.0.0",
+    "System.Runtime": "1.0.0.0",
+    "VRage": "4.1.1.97"
+  },
+  "$Type": "Game2:Keen.Game2.Simulation.WorldObjects.CubeBlocks.Models.BlockModelComponentDefinitionObjectBuilder",
+  "$Value": {
+    "Guid": "5998439b-358c-52ff-81e5-8b8168bb45a9",
+    "Model": "{G}1d5c3ee2-eecf-564f-95c2-1747a60a1c4c",
+    "Dummies": [
+      {
+        "Key": "40cd1405-82e0-5abb-9061-2c4cbf3ab140",
+        "Value": {
+          "Name": "ParticleEffects",
+          "Transform": {
+            "Transform": {
+              "Position": {
+                "X": 0.125,
+                "Y": 0.125,
+                "Z": 0
+              },
+              "Orientation": {
+                "X": 0,
+                "Y": 0,
+                "Z": 0,
+                "W": 1
+              }
+            },
+            "EulerHint": {
+              "X": 0,
+              "Y": 0,
+              "Z": 0
+            }
+          },
+          "Scale": {
+            "X": 1,
+            "Y": 1,
+            "Z": 1
+          },
+          "Type": "e9f28118-a0cf-4c6c-b6ad-2e0719e6cf5a",
+          "SupportingFracture": null,
+          "HighlightSection": null
+        }
+      }
+    ],
+    "SubpartColliderOffset": {
+      "X": 0,
+      "Y": 0,
+      "Z": 0
+    },
+    "FractureModel": "{G}b922af10-8c7e-5977-85cb-06f641a65205",
+    "DamagedModel": "{G}31533f43-acd1-5793-a5c7-2f09461be193",
+    "BuildProgressModels": [
+      {
+        "Key": "c118a5e5-0d5e-5d15-a160-a11795f5cc6b",
+        "Value": {
+          "BuildRatioLowerBound": 0,
+          "Model": "{G}b922af10-8c7e-5977-85cb-06f641a65205",
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "dd4e60b3-e4d8-5833-8def-0e07f18127d9",
+                "Value": {
+                  "MeshPart": "Fracture_01-AnchorMediumLetters",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "82d6fbb1-0abe-58a9-a6e0-4d6048e96b51",
+                "Value": {
+                  "MeshPart": "Fracture_01-AnchorMediumMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "cd222cbe-50a4-5318-b483-5995fbd36522",
+                "Value": {
+                  "MeshPart": "Fracture_01-AnchorMedium_LastLOD",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "eed78e5f-85bc-5121-a67f-c18237a44740",
+                "Value": {
+                  "MeshPart": "Fracture_01-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "c822f30a-4cc5-551a-a4f7-83c70f90109d",
+                "Value": {
+                  "MeshPart": "Fracture_01-FracturedMaterial01",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "7702591f-deea-55a5-b4ee-ec214a820fef",
+                "Value": {
+                  "MeshPart": "Fracture_01-KitArmour",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "90341626-0619-5270-b204-3224fdd3284a",
+                "Value": {
+                  "MeshPart": "Fracture_01-PaintedMetalGrey",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "e5037250-afeb-5167-a653-049ba990400e",
+                "Value": {
+                  "MeshPart": "Fracture_01-Rubber",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "7e2ff9ef-439b-5751-85de-7126c056b9c1",
+                "Value": {
+                  "MeshPart": "Fracture_01_Frame-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "a4d2b389-7afc-507d-9d44-74a2750cf0c2",
+                "Value": {
+                  "MeshPart": "Fracture_01_Mech-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "2dc6b9e8-fab3-5dd9-8a13-d88a0ee3145e",
+                "Value": {
+                  "MeshPart": "Fracture_01_Mech-KitArmourDark",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "06065a0d-2044-5cb9-80e4-6645d064d622",
+                "Value": {
+                  "MeshPart": "Fracture_01_Mount-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "4050183d-1340-4643-b8b9-124981f2121d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "1e80f941-7c15-5d2f-bcfb-b266415362a2",
+                "Value": {
+                  "MeshPart": "Fracture_02-AnchorMediumLetters",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "254846eb-e27b-51f5-92f1-8668bd8961b2",
+                "Value": {
+                  "MeshPart": "Fracture_02-AnchorMediumMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "77a1239c-1bee-5212-b315-2240e16b648a",
+                "Value": {
+                  "MeshPart": "Fracture_02-AnchorMedium_LastLOD",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "865514ab-4f07-5975-b7b2-6f3f6633fa85",
+                "Value": {
+                  "MeshPart": "Fracture_02-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "cc684ac9-dc39-5b47-ae93-6e0fbb0007de",
+                "Value": {
+                  "MeshPart": "Fracture_02-FracturedMaterial01",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "5ebc3057-3daf-50c7-8a79-302ff96f9620",
+                "Value": {
+                  "MeshPart": "Fracture_02-KitArmour",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "4cec01b5-d938-5f03-a091-736c4a6073b3",
+                "Value": {
+                  "MeshPart": "Fracture_02-PaintedMetalGrey",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "92182f89-185c-59dd-b20e-6392904f8b98",
+                "Value": {
+                  "MeshPart": "Fracture_02-Rubber",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "50b42c31-07b0-5106-983e-7896ef5d4b3d",
+                "Value": {
+                  "MeshPart": "Fracture_02_Frame-AnchorMedium_LastLOD",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "82bc8ad0-e8e6-5515-9589-8cff3e0a2b3e",
+                "Value": {
+                  "MeshPart": "Fracture_02_Frame-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "e7d5ff99-13a0-50e8-a5d4-5eac18514790",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mech-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "edb0397f-e9b8-52d1-8692-a4cda11a315f",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mech-KitArmourDark",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "26b468f9-60e3-5538-b644-cacd3d2d9818",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mount-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": "4050183d-1340-4643-b8b9-124981f2121d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "301e4f34-3d5e-57a2-9425-02e2ada47b79",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mount-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "4050183d-1340-4643-b8b9-124981f2121d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "071229fb-15d7-5e65-bbb8-aba4b6c14cb4",
+                "Value": {
+                  "MeshPart": "Fracture_03-AnchorMediumLetters",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "d6f18023-00be-5719-869f-5fbec836066c",
+                "Value": {
+                  "MeshPart": "Fracture_03-AnchorMediumMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "7bbfda9e-d73a-5a27-a467-58aada5b3302",
+                "Value": {
+                  "MeshPart": "Fracture_03-AnchorMedium_LastLOD",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "b9950701-0a15-5809-8688-3b8443b7daba",
+                "Value": {
+                  "MeshPart": "Fracture_03-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "035d03df-aa82-5af2-aae6-ef2c04c85772",
+                "Value": {
+                  "MeshPart": "Fracture_03-FracturedMaterial01",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "a2ea18f4-45f4-506a-9cd3-2f4504ff7c2b",
+                "Value": {
+                  "MeshPart": "Fracture_03-KitArmour",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "7e101fdd-a78f-5906-9ffc-588c5ce73c3b",
+                "Value": {
+                  "MeshPart": "Fracture_03-PaintedMetalGrey",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "9bf955ff-84ad-526f-a25d-c59eb970f135",
+                "Value": {
+                  "MeshPart": "Fracture_03-Rubber",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "a79af92a-3edb-53aa-af1a-47662e9666e2",
+                "Value": {
+                  "MeshPart": "Fracture_03_Frame-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "e1f460f8-e55d-514a-9294-dd3c5799d4ce",
+                "Value": {
+                  "MeshPart": "Fracture_03_Mech-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "706241de-3ce0-5b1c-89da-cbf53351c59c",
+                "Value": {
+                  "MeshPart": "Fracture_03_Mech-KitArmourDark",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "46d10a05-4bb3-58ea-8234-652e7b4f9bc3",
+                "Value": {
+                  "MeshPart": "Fracture_03_Mount-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "4050183d-1340-4643-b8b9-124981f2121d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Key": "905d621f-79f4-514b-9f8c-343c1cd94662",
+        "Value": {
+          "BuildRatioLowerBound": 0.12,
+          "Model": null,
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "7952c92b-17b4-5fa0-8996-64d7e5f34d4f",
+                "Value": {
+                  "MeshPart": "Fracture_01_Frame-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "4050183d-1340-4643-b8b9-124981f2121d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "76f4fbf4-3804-56e1-b6c8-c4baeef30bdb",
+                "Value": {
+                  "MeshPart": "Fracture_01_Mount-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "224f769b-d362-5bac-89ff-d2ddbc710efe",
+                "Value": {
+                  "MeshPart": "Fracture_02_Frame-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": "4050183d-1340-4643-b8b9-124981f2121d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "55b18114-e033-5079-97a3-2fecc9b1a553",
+                "Value": {
+                  "MeshPart": "Fracture_02_Frame-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "4050183d-1340-4643-b8b9-124981f2121d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "7888cd9e-20dc-570d-869a-f8b7e9c24ef6",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mount-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": "0c3be477-8bff-4e2c-8a0e-d7d842905ae9",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "8465cd1d-4fee-51ed-b0af-1320b328844a",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mount-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "3f6ad826-2813-5f60-b353-44e925e57133",
+                "Value": {
+                  "MeshPart": "Fracture_03_Frame-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "4050183d-1340-4643-b8b9-124981f2121d",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "20e57c58-a305-5226-998a-2f37f5fb43ad",
+                "Value": {
+                  "MeshPart": "Fracture_03_Mount-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Key": "bd012994-6703-5206-a697-33e46bf6cca5",
+        "Value": {
+          "BuildRatioLowerBound": 0.3,
+          "Model": null,
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "d6fd0e93-99fe-5545-b88d-0b9cc0335f7e",
+                "Value": {
+                  "MeshPart": "Fracture_01_Frame-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "2d9d6173-1edc-5d13-a452-e4720495ab9e",
+                "Value": {
+                  "MeshPart": "Fracture_01_Mech-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "e078beba-e32d-5869-a5df-863b8608cd28",
+                "Value": {
+                  "MeshPart": "Fracture_01_Mech-KitArmourDark",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "e924add8-8797-52fd-b6cf-1b89ed0333f6",
+                "Value": {
+                  "MeshPart": "Fracture_02_Frame-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": "0c3be477-8bff-4e2c-8a0e-d7d842905ae9",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "86cd1761-b892-53a8-ae36-b73d9dffc3d3",
+                "Value": {
+                  "MeshPart": "Fracture_02_Frame-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "d9b169f0-7247-50b9-ab08-9f11d837d924",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mech-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "65641f9c-0384-5f35-b36f-7f540e81c361",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mech-KitArmourDark",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "20ec3341-52ef-582b-be22-9d8ad90a53d2",
+                "Value": {
+                  "MeshPart": "Fracture_03_Frame-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "fe3d3a30-40ab-55e4-95c8-8a10f25998aa",
+                "Value": {
+                  "MeshPart": "Fracture_03_Mech-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "eedc435d-fc85-52a5-b089-902a6c39a95b",
+                "Value": {
+                  "MeshPart": "Fracture_03_Mech-KitArmourDark",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Key": "3e4a4641-45e2-54f1-a0cb-4867cc8a6589",
+        "Value": {
+          "BuildRatioLowerBound": 0.5333,
+          "Model": null,
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "8b6ec8ac-e093-5679-b94e-ec7c05df9d48",
+                "Value": {
+                  "MeshPart": "Fracture_01-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "7a7fce5b-21cc-50c5-adae-c8ce547b61ed",
+                "Value": {
+                  "MeshPart": "Fracture_01-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "90eaa458-584b-55ef-a022-9f71d2982f6d",
+                "Value": {
+                  "MeshPart": "Fracture_01-PaintedMetalGrey",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "88e2a781-ad58-58c2-867a-3c38a73677b0",
+                "Value": {
+                  "MeshPart": "Fracture_01-Rubber",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "2ac6aae2-deea-561b-acb1-55431d1d06c8",
+                "Value": {
+                  "MeshPart": "Fracture_02-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "39e46b89-0bfc-568f-92cf-97f854f65c5a",
+                "Value": {
+                  "MeshPart": "Fracture_02-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "6975f157-c9e1-50e8-88e6-6db4a9e71633",
+                "Value": {
+                  "MeshPart": "Fracture_02-PaintedMetalGrey",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "3133f723-018f-54e9-9ebc-192289bc4130",
+                "Value": {
+                  "MeshPart": "Fracture_02-Rubber",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "dbed5419-f905-511d-abcb-a9775917faa1",
+                "Value": {
+                  "MeshPart": "Fracture_03-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "80d48f3b-4a36-56e0-9587-da2b61e2c3c0",
+                "Value": {
+                  "MeshPart": "Fracture_03-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "aba21c6c-424d-59ff-90c2-8ec3697d57a0",
+                "Value": {
+                  "MeshPart": "Fracture_03-PaintedMetalGrey",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "32a3e6d3-0932-5ab0-8d73-db740a1fa10a",
+                "Value": {
+                  "MeshPart": "Fracture_03-Rubber",
+                  "ShowPart": true,
+                  "SetMaterial": "857c023a-0cbb-43e0-9af4-5ce18d9ab587",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Key": "929d7e74-090f-5e00-b680-79681313893e",
+        "Value": {
+          "BuildRatioLowerBound": 0.7667,
+          "Model": null,
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "2256d2d0-f521-5db5-8f1d-b783959bc8c4",
+                "Value": {
+                  "MeshPart": "Fracture_01-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "fea3f0b5-947f-5103-8180-5cee138b00f1",
+                "Value": {
+                  "MeshPart": "Fracture_01-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "ec8db35e-3fe4-567d-acff-b7b69b63bf94",
+                "Value": {
+                  "MeshPart": "Fracture_01-KitArmour",
+                  "ShowPart": true,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "e0d24df6-83f8-5c30-8156-c0733a64a0e7",
+                "Value": {
+                  "MeshPart": "Fracture_01-PaintedMetalGrey",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "21a772d7-dfc7-5ee8-b65e-a5aee790233a",
+                "Value": {
+                  "MeshPart": "Fracture_01-Rubber",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "42e45b19-61ca-5bcd-aa16-7083e369e3dc",
+                "Value": {
+                  "MeshPart": "Fracture_02-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "a9c55318-d66f-59ff-b6d3-d9f264941b63",
+                "Value": {
+                  "MeshPart": "Fracture_02-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "1737e28e-3ee6-5cf2-ae09-a37802770767",
+                "Value": {
+                  "MeshPart": "Fracture_02-KitArmour",
+                  "ShowPart": true,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "4f87a81e-44c3-52a4-926e-a2d2b60b5f30",
+                "Value": {
+                  "MeshPart": "Fracture_02-PaintedMetalGrey",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "e4fce3f4-8e7a-5e8c-8ac9-10a89ee15592",
+                "Value": {
+                  "MeshPart": "Fracture_02-Rubber",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "e08cb18e-ccfc-5ace-9d3b-f48674fecd0b",
+                "Value": {
+                  "MeshPart": "Fracture_03-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "449f05ef-d0c9-521b-a31b-ae1abe06a2ba",
+                "Value": {
+                  "MeshPart": "Fracture_03-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "3a9584fa-e60a-554e-9aae-d597f78f94d4",
+                "Value": {
+                  "MeshPart": "Fracture_03-KitArmour",
+                  "ShowPart": true,
+                  "SetMaterial": "f49fee87-8abf-4faf-89d1-d49b9ef46a0b",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "eb3f5364-97bf-5635-a3ea-17aaebf92da3",
+                "Value": {
+                  "MeshPart": "Fracture_03-PaintedMetalGrey",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              },
+              {
+                "Key": "ae1dbe53-7a8e-5c6e-93bf-67f8ed1a5208",
+                "Value": {
+                  "MeshPart": "Fracture_03-Rubber",
+                  "ShowPart": true,
+                  "SetMaterial": "851d4d6e-9ec8-467f-87a5-06ef06e97336",
+                  "ResetToSkinMaterial": false,
+                  "ApplyOnlyWhenDamaged": false
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "Key": "5fee8f09-a5cc-560b-9a72-43e530c95b9d",
+        "Value": {
+          "BuildRatioLowerBound": 1,
+          "Model": "{G}1d5c3ee2-eecf-564f-95c2-1747a60a1c4c",
+          "PartChanges": {
+            "_data": [
+              {
+                "Key": "f68c311f-61e3-5d68-98f0-5819b43ea76a",
+                "Value": {
+                  "MeshPart": "Fracture_01-AnchorMediumLetters",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "64a6f1eb-5666-5553-aabe-52af300dcb08",
+                "Value": {
+                  "MeshPart": "Fracture_01-AnchorMediumMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "6115477f-d45b-5a47-9396-cc3b5eddd9d1",
+                "Value": {
+                  "MeshPart": "Fracture_01-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "a909f508-2fb5-5b17-9ab7-090cac3724e1",
+                "Value": {
+                  "MeshPart": "Fracture_01-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "f889497d-b460-5443-bfff-dc96c59508fa",
+                "Value": {
+                  "MeshPart": "Fracture_01-FracturedMaterial01",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "81ed6ae0-e899-5279-9f28-04a793399700",
+                "Value": {
+                  "MeshPart": "Fracture_01-KitArmour",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "654e32e5-fa33-5076-8356-f6708ddf1cf3",
+                "Value": {
+                  "MeshPart": "Fracture_01-PaintedMetalGrey",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "0db7b58a-12eb-5f46-aba2-d1feeed9fe48",
+                "Value": {
+                  "MeshPart": "Fracture_01-Rubber",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "de330000-a007-54ed-a70f-57fb78d89f5d",
+                "Value": {
+                  "MeshPart": "Fracture_01_Frame-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "38243e66-a6c0-5d39-aa25-6c950ba718f2",
+                "Value": {
+                  "MeshPart": "Fracture_01_Mech-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "a3292140-bb7f-5249-8644-4318ac8cea30",
+                "Value": {
+                  "MeshPart": "Fracture_01_Mech-KitArmourDark",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "bf5b7495-6324-59c3-8bb4-e29d423d832c",
+                "Value": {
+                  "MeshPart": "Fracture_01_Mount-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "8ef35069-1e8c-5ffb-b562-88de01e19409",
+                "Value": {
+                  "MeshPart": "Fracture_02-AnchorMediumLetters",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "6fdcac20-4d1f-56c5-9ae5-463326a98c2f",
+                "Value": {
+                  "MeshPart": "Fracture_02-AnchorMediumMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "e269e721-a6c1-5f9e-bc50-4ace4ba29928",
+                "Value": {
+                  "MeshPart": "Fracture_02-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "06219e45-f781-5ec4-b1da-539b4f93d31a",
+                "Value": {
+                  "MeshPart": "Fracture_02-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "f2c911e7-c99e-5e7c-b1b6-557a669c4427",
+                "Value": {
+                  "MeshPart": "Fracture_02-FracturedMaterial01",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "30562243-f769-5a94-aa9a-87fb9a230db5",
+                "Value": {
+                  "MeshPart": "Fracture_02-KitArmour",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "75ed8541-ca4b-5221-b3e5-c38d5e931efc",
+                "Value": {
+                  "MeshPart": "Fracture_02-PaintedMetalGrey",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "59694ac1-14a1-51c0-9d0f-28bf1ac7f44b",
+                "Value": {
+                  "MeshPart": "Fracture_02-Rubber",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "96d9fc0b-fe78-5866-96fd-679dfa0dc7b6",
+                "Value": {
+                  "MeshPart": "Fracture_02_Frame-AnchorMedium_LastLOD",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "315b965e-e6e7-50a1-88e4-aae1549685bf",
+                "Value": {
+                  "MeshPart": "Fracture_02_Frame-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "0b491582-e7fa-53f9-9f25-abeadb0fe0a7",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mech-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "b455f1ed-5a26-558f-b08b-43bbbef7c37a",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mech-KitArmourDark",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "79d9726b-29c8-5e3d-8fe7-2691af82c56a",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mount-AnchorMedium_LastLOD",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "0435c415-f49b-5105-a320-5faf7eb832f7",
+                "Value": {
+                  "MeshPart": "Fracture_02_Mount-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "b4e34640-e51b-5668-ba90-718e1b56a5be",
+                "Value": {
+                  "MeshPart": "Fracture_03-AnchorMediumLetters",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "e4b38f47-e98e-591f-b784-6cc0184656c0",
+                "Value": {
+                  "MeshPart": "Fracture_03-AnchorMediumMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "1973405d-42e0-5e2c-a47c-1d29f7c1d342",
+                "Value": {
+                  "MeshPart": "Fracture_03-AnchorMedium_LastLOD",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "66786ea9-996e-5102-ba20-602ba858c103",
+                "Value": {
+                  "MeshPart": "Fracture_03-BrushedMetal",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "f942641e-2081-545d-9527-507a6daa8219",
+                "Value": {
+                  "MeshPart": "Fracture_03-FracturedMaterial01",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "adb43fbd-988a-51df-b20d-d9b6e49ba491",
+                "Value": {
+                  "MeshPart": "Fracture_03-KitArmour",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "a37ea4fe-4757-5aad-a771-86a9d2cb4f43",
+                "Value": {
+                  "MeshPart": "Fracture_03-PaintedMetalGrey",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "1fa43354-6805-5149-a1ac-09c949d20c25",
+                "Value": {
+                  "MeshPart": "Fracture_03-Rubber",
+                  "ShowPart": true,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "7c7efb59-d067-5cef-a4e4-abb0471cd9c4",
+                "Value": {
+                  "MeshPart": "Fracture_03_Frame-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "5c6b8cbb-a1c9-536c-9284-5c93702b00af",
+                "Value": {
+                  "MeshPart": "Fracture_03_Mech-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "e48e96e3-a44a-53d6-b6ce-afdbbc11a6d0",
+                "Value": {
+                  "MeshPart": "Fracture_03_Mech-KitArmourDark",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              },
+              {
+                "Key": "31afc239-4825-58d0-aaa9-5429cd2e9342",
+                "Value": {
+                  "MeshPart": "Fracture_03_Mount-BrushedMetal",
+                  "ShowPart": false,
+                  "SetMaterial": null,
+                  "ResetToSkinMaterial": true,
+                  "ApplyOnlyWhenDamaged": true
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "DamagedReplacementModels": [],
+    "FractureReplacementModels": []
+  }
+}
