@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.1 - fixes, alpha
+
+For Space Engineers 2 4.1.1.97, single player. Worlds saved with 0.9.0 load as they are.
+
+- When a ship or station breaks apart, winches, cables and locked heads stay as they are. Before, the head let go, or the winch went back to a docked head.
+- The plugin no longer causes a harmless error in the game's log when terrain near a cable is unloaded.
+
 ## 0.9.0 - first release, alpha
 
 For Space Engineers 2 4.1.1.97, single player.

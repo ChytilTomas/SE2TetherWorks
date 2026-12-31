@@ -74,7 +74,7 @@ Winch and head show the same colour. A head that broke off stays dark.
 
 **By hand:**
 
-1. Download [`SE2TetherWorks_v0.9.0.zip`](https://github.com/ChytilTomas/SE2TetherWorks/releases) and unzip it into a folder of its own.
+1. Download [`SE2TetherWorks_v0.9.1.zip`](https://github.com/ChytilTomas/SE2TetherWorks/releases) and unzip it into a folder of its own.
 2. Double-click `launch.cmd`. It finds the game through Steam and starts it with TetherWorks.
    If it cannot find Steam, run `.\find-game.ps1 -SteamDir "<folder with steam.exe>"` there once in PowerShell.
 

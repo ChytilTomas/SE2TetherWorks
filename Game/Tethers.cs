@@ -167,6 +167,8 @@ internal static class Tethers
     private static readonly List<Tether> Solving = [];
     private static readonly HashSet<Entity> Gone = [];
     private static readonly List<(Entity Entity, Action<Entity> Handler)> Watched = [];
+    /// <summary>Which new grids broke off which watched one since the last tick.</summary>
+    private static readonly List<(Entity From, Entity Part)> Splits = [];
     private static End? _first;
     private static readonly object Keys = new();      // who holds a winch when a key does
     private static int _selected = All;      // number of a winch, or all of them
@@ -281,6 +283,7 @@ internal static class Tethers
         _selected = All;
         Solving.Clear();
         Gone.Clear();
+        lock (Splits) Splits.Clear();
         Watched.Clear();        // the listeners go with the session
         _first = null;
         _session = null;
@@ -1334,8 +1337,13 @@ internal static class Tethers
             };
             _session!.OnBeforeEntityRemovedFromScene.Add(entity, handler);
             Watched.Add((entity, handler));
+            if (ReferenceEquals(entity, end.Grid) && entity.TryGet<CubeGridComponent>() != null)
+                CubeGridComponent.SplitGridSpawnedSignal.Subscribe(entity, OnSplit);
         }
     }
+
+    /// <summary>From within the game's own work on the grid: only noted here.</summary>
+    private static void OnSplit(Entity from, Entity part) { lock (Splits) Splits.Add((from, part)); }
 
     private static void Unwatch()
     {
@@ -1345,25 +1353,88 @@ internal static class Tethers
             if (Uses(_first, entity) || Cables.Any(c => Uses(c.A, entity) || Uses(c.B, entity) || Uses(c.Left?.B, entity)))
                 continue;
             if (!Gone.Contains(entity))
+            {
                 _session!.OnBeforeEntityRemovedFromScene.Remove(entity, handler);
+                if (entity.TryGet<CubeGridComponent>() != null)
+                    CubeGridComponent.SplitGridSpawnedSignal.Unsubscribe(entity, OnSplit);
+            }
             Watched.RemoveAt(i);
         }
     }
 
     private static bool Uses(End? end, Entity entity) => end != null && (ReferenceEquals(end.Grid, entity) || ReferenceEquals(end.Block, entity));
 
-    /// <summary>Before anything else in the tick: a cable whose block or grid has left the world is gone before it could pull once more.</summary>
+    /// <summary>The new grids that broke off this end's grid. The game does not move blocks: it removes those of the part and makes them anew there, in the same places of a grid that stands where the old one does.</summary>
+    private static Entity[] PartsOf(End end) { lock (Splits) return [.. Splits.Where(s => ReferenceEquals(s.From, end.Grid)).Select(s => s.Part)]; }
+
+    /// <summary>
+    /// The winch stood on a part that broke off: its new block takes over winch, cable and head as they are, so nothing is laid again and nothing jumps. Its drum stands; that is the game's own rule
+    /// for a block that leaves the world. Null if there is no such block, or no cable outside: then it starts afresh.
+    /// </summary>
+    private static Cable? CarryWinch(Cable c)
+    {
+        if (c.Block == null || c.Tether == null)
+            return null;
+        foreach (var part in PartsOf(c.A))
+            foreach (var block in WinchBlockComponent.All.Keys)
+            {
+                if (!block.IsIn(_session!.Scene) || !ReferenceEquals(block.Grid, part) || block.Kind != c.Kind || block.Cable != CableState.Whole || !BodyReader.IsBody(part.Data)
+                    || (block.OnGrid.At - c.A.Local).LengthSquared() > 1e-4f)
+                    continue;
+                var end = EndOf(block);
+                block.TakeOver(c.Winch.Control);
+                block.Pending = null;
+                c.Power.Close();
+                var moved = new Cable(c.Winch, end, c.B, new GridPower(_session, end.Grid, end.Block), block, c.Magnet) { Left = c.Left, HeldGround = c.HeldGround, Resets = c.Resets, BrokeAt = c.BrokeAt };
+                Cables[Cables.IndexOf(c)] = moved;
+                Watch(end);
+                Log.Write($"SPLIT winch {c.Id} goes on with its cable on the part that broke off grid {c.A.Id} [{Describe(end)}]");
+                return moved;
+            }
+        return null;
+    }
+
+    /// <summary>A fault in it costs this one hold, not all cables.</summary>
+    private static T? Carried<T>(Cable c, Func<T?> carry)
+    {
+        try { return carry(); }
+        catch (Exception ex) { Log.Write($"FAULT winch {c.Id} was not carried on after its grid broke apart: {ex}"); return default; }
+    }
+
+    /// <summary>What the head holds is on a part that broke off: it goes on holding the same block there.</summary>
+    private static bool CarryHead(Cable c, Magnet magnet, End held)
+    {
+        foreach (var part in PartsOf(held))
+        {
+            string? why = magnet.MoveTo(part.Data, c.Own.Winch, JudgeFor(c));
+            if (why == null && magnet.Part is (Entity grid, Entity block))
+            {
+                c.B = new End(grid, block, magnet.Local, default);
+                Watch(c.B);
+                Log.Write($"SPLIT winch {c.Id}: its head goes on holding on the part that broke off grid {held.Id} [{Describe(c.B)}]");
+                return true;
+            }
+            Log.Write($"SPLIT winch {c.Id}: its head does not hold on to grid {GridHelper.GetGridId(part.Data)}, which broke off grid {held.Id}: {why}");
+        }
+        return false;
+    }
+
+    /// <summary>Before anything else in the tick: a cable whose block or grid has left the world is gone before it could pull once more. What only went to a new grid with a part that broke off goes on there.</summary>
     private static void DropGone()
     {
         if (Gone.Count == 0)
+        {
+            lock (Splits) Splits.Clear();
             return;
+        }
         if (_first is { } first && (Gone.Contains(first.Grid) || Gone.Contains(first.Block)))
         {
             _first = null;
             Say($"First end forgotten: {Missing(first)}");
         }
-        foreach (var c in Cables.ToArray())
+        foreach (var each in Cables.ToArray())
         {
+            var c = each;
             if (c.Left is { B: { } held } left && Missing(held) is { } gone)
             {
                 if (left.Magnet == null) left.Stump.DropFar();
@@ -1372,10 +1443,17 @@ internal static class Tethers
             }
             string? lost = c.B is { } far ? Missing(far) : null;
             if (Missing(c.A) is { } why)
-                Release(c, why);
-            else if (lost != null && c.Magnet == null)
+            {
+                if (Carried(c, () => CarryWinch(c)) is not { } moved)
+                {
+                    Release(c, why);
+                    continue;
+                }
+                c = moved;
+            }
+            if (lost != null && c.Magnet == null)
                 Release(c, lost);
-            else if (lost != null)
+            else if (lost != null && !Carried(c, () => CarryHead(c, c.Magnet!, c.B!)))
             {   // a head only lets go: cable and winch stay
                 c.Winch.LetGo(lost);
                 c.B = null;
@@ -1383,6 +1461,7 @@ internal static class Tethers
         }
         Unwatch();
         Gone.Clear();
+        lock (Splits) Splits.Clear();
     }
 
     /// <summary>What of this end has left the world, or null. A whole grid and its blocks leave together; the grid counts then.</summary>

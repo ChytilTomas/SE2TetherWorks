@@ -189,9 +189,8 @@ internal sealed class Lands(Scene scene, IPhysics physics, GroundNews? news = nu
 
     private bool Here(Piece p)
     {
-        if (!scene.Lives(p.Body)) return false;
-        try { if (!ReferenceEquals(physics.GetBodyCollider(p.Body), p.Shape)) return false; }
-        catch (Exception) { return false; }     // the body is gone and its entity not yet: the engine only knows a failed check for that (GetBodyCollider, 4.1.1.97)
+        if (!scene.Lives(p.Body) || !physics.HasBody(p.Body)) return false;     // the body can be gone and its entity not yet: GetBodyCollider writes an error to the game's log then
+        if (!ReferenceEquals(physics.GetBodyCollider(p.Body), p.Shape)) return false;
         return new DEntityContext(scene, p.Body).Get<WorldTransform>().Position == p.Place.Position;
     }
 

@@ -256,6 +256,18 @@ internal sealed class Magnet(Scene scene, IPhysics physics, BodyReader reader, F
         (_local, _localNormal) = (SavedCable.Vector(from.At), (Vector3)normal);
         return null;
     }
+    /// <summary>
+    /// A grid broke apart, and the block that the head holds is on the part that has become this new grid, in the same place: the game makes such blocks anew. Holds on to it there, exactly as before.
+    /// Returns why not, or null; then nothing has changed.
+    /// </summary>
+    public string? MoveTo(DEntityContext grid, WinchSettings s, Judge judge)
+    {
+        if (_hold != null || Part == null) return "it holds no grid";
+        if (!BodyReader.IsBody(grid)) return "the new grid is not there yet";
+        var from = new SavedHold { Seated = _seated, At = SavedCable.Numbers(_local, 1e7), Normal = SavedCable.Numbers(_localNormal, 1e9) };
+        return Restore(from, grid, WorldTransform.Transform(_local, grid.Get<WorldTransform>()), s, judge);
+    }
+
     /// <summary>The head of a save and what it held belong together if they are no further apart than this, m; and a surface is the same one up to so much air or depth.</summary>
     private const double Drifted = .5, Same = .03;
 

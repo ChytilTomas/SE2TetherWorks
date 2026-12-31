@@ -90,7 +90,9 @@ public partial class WinchBlockComponent : Component, IInSceneListener
     [SyncProperty(Flags = SyncPropertyFlags.PrivateSetter)] private bool _autoLock;
     [SyncProperty(Flags = SyncPropertyFlags.PrivateSetter)] private TetherAttachmentMode _attachment;
 
-    internal WinchControl Control { get; } = new();
+    internal WinchControl Control { get; private set; } = new();
+    /// <summary>This block stands for another one that a split grid lost, and takes over its running winch with everything that was asked of it.</summary>
+    internal void TakeOver(WinchControl running) => Control = running;
     /// <summary>Which of the three winches it is.</summary>
     internal CableKind Kind { get; private set; } = CableKind.Medium;
     /// <summary>Kept here and with the world, not in the plugin's list of winches: only a block with all its parts in it has a cable.</summary>
