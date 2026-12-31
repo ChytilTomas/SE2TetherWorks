@@ -46,7 +46,7 @@ Each winch has an anchor that fits its head. Anchors are optional and made only 
 | **Size** | 0.5 × 0.5 × 0.25 m | 1 × 1 × 0.25 m | 1.5 × 1.5 × 0.5 m |
 | **To build** | 2 Steel Plate<br>1 Permanent Magnet<br>1 Construction Component | 6 Steel Plate<br>2 Permanent Magnet<br>2 Construction Component | 24 Steel Plate<br>6 Permanent Magnet<br>8 Construction Component |
 
-As a rule of thumb, 10 kN carries one tonne at 1 g.
+As a rule of thumb, 20 kN carries one tonne on a planet.
 
 ### What the lights say
 
