@@ -68,6 +68,8 @@ internal sealed partial class CableTouch
         public double Wanted;
         /// <summary>So much of that is only what the grid at the end of this piece still falls in this tick, m/s along the normal (see <see cref="FallsA"/>).</summary>
         internal double Falls;
+        /// <summary>So much of it is what a body that can move came closer by what only the engine knew, m/s.</summary>
+        internal double Back;
         /// <summary>The surface's own speed there, less how fast the material of the cable runs along the piece.</summary>
         public Vector3D Moves;
         /// <summary>The surface's own speed there. An edge has only this one, however fast the cable runs over it.</summary>
@@ -131,6 +133,8 @@ internal sealed partial class CableTouch
     public double Radius, Friction;
     /// <summary>The bodies as they go on their joints, for the first look only (<see cref="Joints.Goes"/>); null: as they are.</summary>
     internal BodyState[]? Goes;
+    /// <summary>What holds bodies together; null: nothing.</summary>
+    internal Joints? Joined;
     /// <summary>Shapes of this block are not there for the cable: its own winch, while an empty head comes home over its rim (<see cref="Winch.ComingHome"/>).</summary>
     public object? Housing;
     /// <summary>A cable fits in a slot that is this much wider than itself.</summary>
@@ -192,6 +196,13 @@ internal sealed partial class CableTouch
     private double _depth;
     private double[] _acts = [];
     private int _inside, _reloads, _crowds;
+
+
+    /// <summary>This tick is the last one again (<see cref="Rest"/>): nothing is looked for.</summary>
+    internal void Rests() => (Rounds, Pairs, Microseconds) = (0, 0, 0);
+
+    /// <summary>What is near is asked for anew in the next tick that is solved. Ground that nobody asks for is forgotten after a while, and then nobody hears of it when somebody digs there (test LandKept).</summary>
+    internal void Renews() => _final = false;
 
     /// <summary>Nothing is near any more.</summary>
     public void Clear() { Obstacles.Clear(); _over.Clear(); _near.Clear(); _knows = Open = _final = false; (_count, Count, Force, Depth, Inside, Rounds, Pairs, Microseconds) = (0, 0, 0, 0, 0, 0, 0, 0); }
@@ -432,9 +443,13 @@ internal sealed partial class CableTouch
                 double one = c[i].Wanted + c[i].Falls, two = c[j].Wanted + c[j].Falls, turns = RecoverSpeed * Math.Max(0, Math.Abs(c[i].Piece + c[i].U - c[j].Piece - c[j].U) - Beside);
                 if (one + two <= 0) continue;
                 for (int k = 0; k < count && turns > 0; k++) if (Behind(c[k], c[i], c[j]) && Against(c[k], c[j]) || Behind(c[k], c[j], c[i]) && Against(c[k], c[i])) turns = 0;
-                if (one > 0) c[i].Wanted = Math.Min(one, two > 0 ? turns / 2 : turns - two) - c[i].Falls;
-                if (two > 0) c[j].Wanted = Math.Min(two, one > 0 ? turns / 2 : turns - one) - c[j].Falls;
+                if (c[i].Slot != c[j].Slot && (Gives(c[i]) || Gives(c[j]))) turns = Math.Max(turns, Raises);
+                if (one > 0) c[i].Wanted = Math.Min(one, (two > 0 ? turns / 2 : turns - two) + Back(c[i])) - c[i].Falls;
+                if (two > 0) c[j].Wanted = Math.Min(two, (one > 0 ? turns / 2 : turns - one) + Back(c[j])) - c[j].Falls;
             }
+        bool Gives(in Contact a) => a.Slot >= 0 && _movers[a.Slot].Free;
+        // what the cable pushed it away by a tick ago and something else, which it stands against, put back at once
+        double Back(in Contact a) => Gives(a) ? a.Back : 0;
         bool Against(in Contact a, in Contact b)
         {
             if (Math.Abs(a.Piece + a.U - b.Piece - b.U) > 1 || a.Dug || b.Dug) return false;      // most of them, in a coil
@@ -451,6 +466,11 @@ internal sealed partial class CableTouch
             return (at - to) * (to - from) > 0 && Math.Floor(Math.Min(at, from) + 1e-9) + 1 >= Math.Max(at, from) - 1e-9 && x.Wanted + x.Falls > -RecoverSpeed;
         }
     }
+    /// <summary>
+    /// A loose piece of wreckage that came to lie on the cable is lifted by it this fast, m/s, until the cable has its room. Taken for a gap that cannot give way, it was never lifted, and with every stir of the
+    /// heap the cable was a little deeper in it, up to its middle line and through it (in the game on 2026-12-31, and test TouchScrap).
+    /// </summary>
+    private const double Raises = .05;
     /// <summary>Closer together than this, as a share of a piece, two places move as one.</summary>
     private const double Beside = .25;
 
@@ -544,25 +564,35 @@ internal sealed partial class CableTouch
     /// <summary>The nearest way out of a shape for a piece that is in it, through a side that is open.</summary>
     private bool Out(int k, Hull hull, int p, in Vector3D a, in Vector3D b, out Side best)
     {
-        double below = double.MaxValue;
-        while (true)
+        Side level = default;
+        for (double below = double.MaxValue; Next(hull, a, b, below, out best); below = best.Far)
         {
-            best = new() { Far = double.MinValue };
-            foreach (ref readonly var f in hull.Faces.AsSpan())
-            {
-                double sa = Vector3D.Dot(a, f.Normal) - f.Far, sb = Vector3D.Dot(b, f.Normal) - f.Far, s = Math.Min(sa, sb);
-                if (s > best.Far && s < below) best = new() { Kind = Kind.Face, Normal = f.Normal, Place = f.Normal * f.Far, Far = s, U = sa < sb ? 0 : 1 };
-            }
-            foreach (ref readonly var e in hull.Edges.AsSpan())
-                if (Over(e, a, b, out var m, out double s, out double u) && u > 0 && u < 1 && s > best.Far + Level && s < below) best = new() { Kind = Kind.Edge, Normal = m, Place = e.A, Far = s, U = u };
-            if (best.Kind == Kind.None) return false;
             Span(hull, a, b, out double from, out double to);
-            double at = best.Kind == Kind.Edge ? Math.Clamp(best.U, from, to) : (from + to) / 2;
-            var x = a + (b - a) * at;
-            if (Free(k, hull, p, x - best.Normal * Vector3D.Dot(x - best.Place, best.Normal), best.Normal)) return true;
-            below = best.Far;
+            best.U = best.Kind == Kind.Edge ? Math.Clamp(best.U, from, to) : (from + to) / 2;
+            var x = a + (b - a) * best.U;
+            x -= best.Normal * Vector3D.Dot(x - best.Place, best.Normal);
+            if (!Free(k, hull, p, x, best.Normal)) continue;
+            if (best.Kind != Kind.Edge || SticksOut(k, hull, p, x, best.Normal)) return true;
+            if (level.Kind == Kind.None) level = best;      // an edge that is flush with what is beside it is a way out only if there is no other
         }
+        best = level;
+        return best.Kind != Kind.None;
     }
+
+    /// <summary>Of all sides that are further in than "below" the one with the shortest way out.</summary>
+    private static bool Next(Hull hull, in Vector3D a, in Vector3D b, double below, out Side best)
+    {
+        best = new() { Far = double.MinValue };
+        foreach (ref readonly var f in hull.Faces.AsSpan())
+        {
+            double sa = Vector3D.Dot(a, f.Normal) - f.Far, sb = Vector3D.Dot(b, f.Normal) - f.Far, s = Math.Min(sa, sb);
+            if (s > best.Far && s < below) best = new() { Kind = Kind.Face, Normal = f.Normal, Place = f.Normal * f.Far, Far = s, U = sa < sb ? 0 : 1 };
+        }
+        foreach (ref readonly var e in hull.Edges.AsSpan())
+            if (Over(e, a, b, out var m, out double s, out double u) && u > 0 && u < 1 && s > best.Far + Level && s < below) best = new() { Kind = Kind.Edge, Normal = m, Place = e.A, Far = s, U = u };
+        return best.Kind != Kind.None;
+    }
+
 
     private enum Kind { None, Face, Edge }
     /// <summary>What keeps a piece and a shape apart, or would do it with the least way: a face or an edge, its direction and a place on it, how far.</summary>
@@ -762,10 +792,11 @@ internal sealed partial class CableTouch
     private void Within(Chain c, in Obstacle o, int k, Hull hull, int p, in Side by, in Vector3D a, in Vector3D b, double air, in BodyState body, bool entered)
     {
         Span(hull, a, b, out double from, out double to);
-        if (by.Kind == Kind.Edge) { Touch(c, o, k, hull, p, Math.Clamp(by.U, from, to), by.Normal, by.Place, air, body, entered, true); return; }
-        if (to - from < 1e-3) { Touch(c, o, k, hull, p, (from + to) / 2, by.Normal, by.Place, air, body, entered); return; }
-        Touch(c, o, k, hull, p, from, by.Normal, by.Place, air, body, entered);
-        Touch(c, o, k, hull, p, to, by.Normal, by.Place, air, body, entered);
+        if (by.Kind == Kind.Edge) { Touch(c, o, k, hull, p, Math.Clamp(by.U, from, to), by.Normal, by.Place, air, body, entered, true, open: true); return; }
+        if (to - from < 1e-3) { Touch(c, o, k, hull, p, (from + to) / 2, by.Normal, by.Place, air, body, entered, open: true); return; }
+        // Where neither end of that part is open, it is held where Out found it to be.
+        if (!(Touch(c, o, k, hull, p, from, by.Normal, by.Place, air, body, entered) | Touch(c, o, k, hull, p, to, by.Normal, by.Place, air, body, entered)))
+            Touch(c, o, k, hull, p, by.U, by.Normal, by.Place, air, body, open: true);
     }
 
     /// <summary>The part of a piece that is over or in a shape.</summary>
@@ -782,9 +813,11 @@ internal sealed partial class CableTouch
     }
 
     /// <param name="was">So far the piece was from that place when the tick began, m; below 0: not known.</param>
-    private void Touch(Chain c, in Obstacle o, int k, Hull hull, int p, double u, in Vector3D normal, in Vector3D place, double air, in BodyState body, bool entered = false, bool edge = false, double was = -1)
+    /// <param name="open">That side is known to be open there.</param>
+    /// <returns>False: nothing holds the cable there.</returns>
+    private bool Touch(Chain c, in Obstacle o, int k, Hull hull, int p, double u, in Vector3D normal, in Vector3D place, double air, in BodyState body, bool entered = false, bool edge = false, double was = -1, bool open = false)
     {
-        if (p == 0 && !OpenA && u < .02 || p == c.Pieces - 1 && !OpenB && u > .98) return;      // on the fixing itself: nothing there can give way
+        if (p == 0 && !OpenA && u < .02 || p == c.Pieces - 1 && !OpenB && u > .98) return true;      // on the fixing itself: nothing there can give way
         var start = _from[p] + (_from[p + 1] - _from[p]) * u;
         double gap = Vector3D.Dot(start - place, normal) - air, depth = 0;
         if (!entered)
@@ -793,11 +826,11 @@ internal sealed partial class CableTouch
             var surface = end - normal * Vector3D.Dot(end - place, normal);
             if (edge)       // where two blocks are flush, both have this edge: one is enough
                 for (int i = _foundCount - 1; i >= 0 && _found[i].Piece == p; i--)
-                    if (_found[i].Edge && _found[i].Obstacle == k && Math.Abs(_found[i].U - u) < 1e-4 && Math.Abs((_found[i].Wanted + _found[i].Falls) * _h + gap) < 1e-5 && Vector3D.Dot(_found[i].Normal, o.Turned(normal)) > 1 - 1e-9) return;
+                    if (_found[i].Edge && _found[i].Obstacle == k && Math.Abs(_found[i].U - u) < 1e-4 && Math.Abs((_found[i].Wanted + _found[i].Falls) * _h + gap) < 1e-5 && Vector3D.Dot(_found[i].Normal, o.Turned(normal)) > 1 - 1e-9) return true;
             if (hull.Ground)        // two triangles that meet there say the same
                 for (int i = _foundCount - 1; i >= 0 && _found[i].Piece == p; i--)
-                    if (_found[i].Hull.Ground && Math.Abs(_found[i].U - u) < 1e-4 && Vector3D.Dot(_found[i].Normal, o.Turned(normal)) > 1 - 1e-9) return;
-            if (!Free(k, hull, p, surface, normal) || edge && !SticksOut(k, hull, p, surface, normal)) return;
+                    if (_found[i].Hull.Ground && Math.Abs(_found[i].U - u) < 1e-4 && Vector3D.Dot(_found[i].Normal, o.Turned(normal)) > 1 - 1e-9) return true;
+            if (!open && (!Free(k, hull, p, surface, normal) || edge && !SticksOut(k, hull, p, surface, normal))) return false;
         }
         // The direction is that of the end of the tick. Coming round a corner it can say "inside" of a place that is not: how deep it is now, only the shape itself tells.
         // A ridge is asked how far the piece was from it: the place of the cable that is over it now was somewhere else before if the cable runs, and "not in it" there. So nothing brought a cable out
@@ -822,17 +855,17 @@ internal sealed partial class CableTouch
         double most = 0;
         if (o.Bears > 0)
         {
-            if (slot < 0) return;
+            if (slot < 0) return true;
             // no further than to that speed, whatever way he goes then; who comes faster by himself may be sent back as fast
             var goes = _movers[slot].Before - o.Frame;
             double off = Vector3D.Dot(goes, out_);
             most = (off + Math.Sqrt(off * off + Math.Max(0, o.Bears * o.Bears - goes.LengthSquared()))) / body.InvMass;
-            if (most < 1e-6) return;
+            if (most < 1e-6) return true;
         }
         double unseen = slot < 0 ? 0 : Math.Max(0, Vector3D.Dot(_movers[slot].Unseen + _movers[slot].UnseenTurn.Cross(arm), out_));
         Add(new()
         {
-            Piece = p, U = u, Obstacle = k, Slot = slot, Arm = arm, Hull = hull, Normal = out_, Falls = falls, Load = entered ? -1 : 0, Tried = -1, Edge = edge, Through = entered && hull.Ground,
+            Piece = p, U = u, Back = depth > 0 ? Math.Min(depth / _h, unseen) : 0, Obstacle = k, Slot = slot, Arm = arm, Hull = hull, Normal = out_, Falls = falls, Load = entered ? -1 : 0, Tried = -1, Edge = edge, Through = entered && hull.Ground,
             // Something that stands still can stop the cable, never throw it: standing still itself, the cable gets into nothing. So all contacts together can always be
             // met, and none of them gives energy. Only what is really inside comes out, slowly.
             // A body under thrust comes closer in every tick by what only the engine knew: a speed the cable has to take on anyway, so that much comes out at once and gives nothing extra. With the share and the limit
@@ -841,6 +874,7 @@ internal sealed partial class CableTouch
             Moves = moves, Surface = stands,
             Together = most, Most = most > 0 ? most : _shared > 0 ? Lifted(c, p, _shared, Vector3D.Dot(stands - c.V[p] - (c.V[p + 1] - c.V[p]) * u, out_)) : 0,
         });
+        return true;
     }
 
     /// <summary>

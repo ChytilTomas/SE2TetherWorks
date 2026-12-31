@@ -136,6 +136,10 @@ internal static class Tethers
         public Vector3D[]? Moved { get; init; }
         /// <summary>Where it touches something, by the tick's own nodes. Only for the drawing.</summary>
         public RopeLine.Rest[]? Rests { get; init; }
+        /// <summary>How much steel is in each piece. Only for the drawing.</summary>
+        public double[]? Steel { get; init; }
+        /// <summary>How much steel is between each point of the line and the head. Only for the drawing.</summary>
+        public double[]? From { get; init; }
     }
     /// <param name="Speed">How fast cable comes out, m/s, negative = goes in.</param>
     public sealed record WinchView(bool Selected, bool On, WinchState State, HeadState Head, double Length, double MaxLength, double Speed, double Power, double Electricity, double Load, bool Brake, double BrakeLoad, string? Trouble, int Misses, bool Unstable, MagnetState Magnet, double MagnetLoad, double MagnetUse, Vector3D Facing, Vector3? FacingOnB, double HeadRadius, CableKind Kind, double CableRadius, double Strength, string? Failure, Lamp Lamp, int Resets);
@@ -145,6 +149,10 @@ internal static class Tethers
     {
         public Vector3D[]? Moved { get; init; }
         public RopeLine.Rest[]? Rests { get; init; }
+        /// <summary>How much steel is in each piece. Only for the drawing.</summary>
+        public double[]? Steel { get; init; }
+        /// <summary>How much steel is between each point of the line and the head. Only for the drawing.</summary>
+        public double[]? From { get; init; }
     }
     /// <summary>What the client shows. Immutable; replaced every tick.</summary>
     public sealed record View(Session Server, EndView? Marked, CableView[] Cables, PartView[] Parts, SolverStats Stats, string? Message, long MessageAt);
@@ -230,11 +238,27 @@ internal static class Tethers
             ReportCommands();
             Report();
             ShowInPanels();
+            Took(System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds, stats);
             if (_timed < 3 && stats.Tethers > 0 && ++_timed is int tick)
                 Log.Write(FormattableString.Invariant($"TIME tick {tick} with a cable: {System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds:0.00} ms in all, {stats.Microseconds / 1000:0.00} ms of it in the solver"));
         }
         if (Cables.Count > 0 || _first != null || _view?.Cables.Length > 0 || _view?.Marked != null || _message != _view?.Message || _messageAt != (_view?.MessageAt ?? 0))
             Volatile.Write(ref _view, new View(server, _first?.View, [.. Cables.Select(Show)], [.. Cables.SelectMany(ShowParts)], stats, _message, _messageAt));
+    }
+
+    private static readonly List<double> _took = [];
+    private static double _rested, _solved;
+    /// <summary>For the log, once a minute of ticks: what the cables cost, and how many of them were at rest.</summary>
+    private static void Took(double ms, in SolverStats stats)
+    {
+        _took.Add(ms);
+        _solved += stats.Microseconds / 1000;
+        foreach (var t in Solving) if (t.Rest != null) _rested++;
+        if (_took.Count < 3600) return;
+        _took.Sort();
+        Log.Write(FormattableString.Invariant($"TIME of {_took.Count} ticks with {Cables.Count} cables, {_rested / _took.Count:0.0} of them at rest on average: {_took.Average():0.00} ms a tick in all, {_solved / _took.Count:0.00} of it in the solver; half below {_took[1800]:0.00}, 1 in 100 above {_took[3564]:0.0}, worst {_took[^1]:0.0}"));
+        _took.Clear();
+        (_rested, _solved) = (0, 0);
     }
 
     private static bool _deaf;
@@ -870,9 +894,10 @@ internal static class Tethers
         var b = c.B?.View ?? new EndView(-1, default, w.Head?.X ?? a.Point + c.A.Outwards * w.Length);
         var winch = new WinchView(_selected == All || _selected == c.Id, w.SwitchedOn, w.State, w.HeadState, w.Length, Math.Min(own.MaxLengthM, w.Control.MaxLength), w.Rate, w.Power, w.Electricity, w.Load, w.Brake, w.BrakeLoad, w.Trouble, t.Misses, t.Unstable, w.Shown, w.MagnetLoad, w.MagnetUse, w.Head?.Facing ?? c.A.Outwards, c.B is { } held && w.HeadState == HeadState.Locked ? WorldTransform.TransformDirectionInv((Vector3)w.Head!.Facing, held.Grid.Data.GetWorldTransform()) : null, own.Winch.HeadRadiusM, c.Kind, SettingsFile.Current.Class(c.Kind).DiameterM / 2, own.MaxTensionN, w.Failure, LampOf(c, t), w.Resets);
         Vector3D[] nodes = t.Chain?.Shape() ?? [];
-        return new(c.Id, a, b, t.State, w.Length, (b.Point - a.Point).Length(), t.RelativeSpeed, t.Tension, t.TensionA, t.TensionB, t.PeakTension, t.Chain?.Sag ?? 0, nodes, EdgesOf(t.Chain), Bumps.Of(t), winch, c.Heard, FreeBeforeHead(t, nodes), FreeAfterWinch(t, nodes)) { Rests = RestsOf(t) };
+        return new(c.Id, a, b, t.State, w.Length, (b.Point - a.Point).Length(), t.RelativeSpeed, t.Tension, t.TensionA, t.TensionB, t.PeakTension, t.Chain?.Sag ?? 0, nodes, EdgesOf(t.Chain), Bumps.Of(t), winch, c.Heard, FreeBeforeHead(t, nodes), FreeAfterWinch(t, nodes)) { Rests = RestsOf(t), Steel = SteelOf(t.Chain) };
     }
 
+    private static double[]? SteelOf(Chain? chain) => chain?.Rest.AsSpan(0, chain.Pieces).ToArray();
     private static bool[] EdgesOf(Chain? chain) => chain == null ? [] : chain.Slides.AsSpan(0, chain.Pieces + 1).ToArray();
 
     /// <summary>What it lies on or nearly does. Not a person, nor ground that it is dug out of.</summary>
@@ -926,9 +951,9 @@ internal static class Tethers
             yield break;
         double radius = SettingsFile.Current.Class(c.Kind).DiameterM / 2;
         if (left.Stump.Near?.Chain?.Shape() is { Length: > 1 } near)
-            yield return new(c.Id, c.A.View, new(-1, default, near[^1]), near, EdgesOf(left.Stump.Near.Chain), Bumps.Of(left.Stump.Near), radius, null, 0, double.PositiveInfinity, FreeAfterWinch(left.Stump.Near, near)) { Rests = RestsOf(left.Stump.Near) };
+            yield return new(c.Id, c.A.View, new(-1, default, near[^1]), near, EdgesOf(left.Stump.Near.Chain), Bumps.Of(left.Stump.Near), radius, null, 0, double.PositiveInfinity, FreeAfterWinch(left.Stump.Near, near)) { Rests = RestsOf(left.Stump.Near), Steel = SteelOf(left.Stump.Near.Chain) };
         if (left.Stump.Far is { } far && far.Cable?.Chain?.Shape() is { Length: > 1 } rest)
-            yield return new(c.Id, new(-1, default, rest[0]), left.B?.View ?? new(-1, default, rest[^1]), rest, EdgesOf(far.Cable.Chain), Bumps.Of(far.Cable), radius, far.Head?.Facing, c.Own.Winch.HeadRadiusM, FreeBeforeHead(far.Cable, rest), double.PositiveInfinity) { Rests = RestsOf(far.Cable) };
+            yield return new(c.Id, new(-1, default, rest[0]), left.B?.View ?? new(-1, default, rest[^1]), rest, EdgesOf(far.Cable.Chain), Bumps.Of(far.Cable), radius, far.Head?.Facing, c.Own.Winch.HeadRadiusM, FreeBeforeHead(far.Cable, rest), double.PositiveInfinity) { Rests = RestsOf(far.Cable), Steel = SteelOf(far.Cable.Chain) };
     }
 
     // ------------------------------------------------------------------------------------------------ keys

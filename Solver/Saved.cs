@@ -88,7 +88,7 @@ internal sealed partial class Chain
     internal static Chain Restored(SavedCable from, SavedCable.Frame f, Vector3D outlet, TetherSettings s)
     {
         int n = from.Rest.Length;
-        var c = new Chain { Pieces = n, PieceLength = from.Piece, Short = Math.Min(from.Piece, s.PieceLengthM), _graded = from.Graded, _mu = s.MassPerMetreKg };
+        var c = new Chain { Pieces = n, PieceLength = from.Piece, Short = Math.Min(from.Piece, s.PieceLengthM), _graded = from.Graded, _opened = from.Graded, _mu = s.MassPerMetreKg };
         c.Room(n);
         (c.X[0], c.V[0], c.X[n], c.V[n]) = (outlet, f.Speed, f.At(from.Head), f.Moves(from.HeadSpeed));
         for (int i = 1; i < n; i++) (c.X[i], c.V[i]) = (f.At(from.X, i - 1), f.Moves(from.V, i - 1));

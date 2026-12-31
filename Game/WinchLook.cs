@@ -90,7 +90,8 @@ internal static partial class WinchLook
 
     /// <param name="Node">For each point the node of the solver's cable next to it; empty where the solver has no cable.</param>
     /// <param name="Side">Across the cable, turning with the head; null where it hangs on none.</param>
-    internal sealed record Line(Vector3D[] Points, int[] Node, Vector3? Side = null);
+    /// <param name="Nozzle">So much of it is inside the winch's nozzle, and <paramref name="Neck"/> inside the head's neck, m.</param>
+    internal sealed record Line(Vector3D[] Points, int[] Node, Vector3? Side = null, double Nozzle = 0, double Neck = 0);
     /// <summary>How the cable of each winch drawn here is drawn, by its number: into the head's neck, or the piece between the carrier and a head in its guide. Null while there is nothing to draw.</summary>
     internal static readonly Dictionary<int, Line?> Guided = [];
     /// <summary>The same for the torn-off end with the lost head on it.</summary>
@@ -264,7 +265,7 @@ internal static partial class WinchLook
             free = drawnFree is { } was ? was + (free - was) * (1 - Math.Exp(-10 * seconds)) : free;
             drawnFree = free;
             var (points, node) = CableEnd.Into(cable, WorldTransform.Transform((Vector3D)where, blockAt), WorldTransform.TransformDirection(Vector3.Transform(new Vector3(0, 0, -1), turn), blockAt), models.Shape.Neck, free);
-            return new(points, node, Across(turn));
+            return new(points, node, Across(turn), 0, models.Shape.Neck);
         }
         Vector3 Across(Quaternion turn) => WorldTransform.TransformDirection(Vector3.Transform(new Vector3(1, 0, 0), turn), blockAt);
         Line? line = null;
@@ -309,7 +310,7 @@ internal static partial class WinchLook
                 clear = drawn.Clear is { } was ? was + (clear - was) * (1 - Math.Exp(-10 * seconds)) : clear;
                 drawn.Clear = clear;
                 var (points, node) = CableEnd.From(of.Points, of.Node, WorldTransform.TransformDirection(Vector3.Transform(new Vector3(0, 0, 1), ball), blockAt), models.Shape.Nozzle, of.Side == null ? 0 : models.Shape.Neck, clear);
-                return of with { Points = points, Node = node };
+                return of with { Points = points, Node = node, Nozzle = models.Shape.Nozzle };
             }
             if (line != null)
                 line = OutOf(line, c!.Clear);

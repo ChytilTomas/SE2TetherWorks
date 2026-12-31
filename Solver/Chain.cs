@@ -334,7 +334,10 @@ internal sealed partial class Chain
         double least = .51 * PieceLength, most = 1.75 * PieceLength;
         while (Rest[0] < .51 * Wants(0, Lasts) && Pieces > 2 && (Rest[0] < Shortest * Size(1) && !Stays(touch) || !Slides[1] && Free(1))) Join(0);
         while (Wants(0) is var wants && Rest[0] > 1.75 * wants) Divide(0, Rest[0] - wants);
-        if (_graded || Fine()) Grade(touch == null && _justCut ? null : Free, s.MaxPieces * 3 / 2);
+        (_foldPiece, _foldPull) = (s.BendingNm2 > 0 && Folds * s.MinBendRadiusM >= Short ? Folds * s.MinBendRadiusM : double.PositiveInfinity, s.BendingNm2 / Math.Max(1e-9, s.MinBendRadiusM * s.MinBendRadiusM));
+        bool Clear(int piece) => touch is not { Obstacles.Count: > 0 } || !touch.Between(X[piece], X[piece + 1], touch.Radius / 4, touch.Radius / 4);
+        Look(true);
+        if (_graded || Fine()) Grade(touch == null && _justCut ? null : Free, s.MaxPieces * 3 / 2, s.MaxPieces * 3, Clear);
         else for (int i = 1; i < Pieces; i++)        // the others only when the size of the pieces has changed
         {
             while (Rest[i] > most) Divide(i, Rest[i] / 2);
@@ -377,20 +380,29 @@ internal sealed partial class Chain
         for (int k = piece + 1; k < Pieces && way < near; way += Rest[k++]) if (Slides[k] && !_coarse[k]) near = way;
         double wants = PieceLength;
         while (wants > Short * 1.001 && wants * lasts > near * 1.001) wants /= 2;
-        return wants;
+        if (!_folded) return wants;
+        near = PieceLength * lasts; way = 0;
+        for (int k = piece; k >= 0 && way < near; way += k > 0 ? Rest[k - 1] : 0, k--) if (k > 0 ? _folds[k] : _fresh) near = way;
+        way = 0;
+        for (int k = piece + 1; k < Pieces && way < near; way += Rest[k++]) if (_folds[k]) near = way;
+        double fold = PieceLength;
+        while (fold > _foldPiece * 1.001 && fold * lasts > near * 1.001) fold /= 2;
+        return Math.Min(wants, fold);
     }
 
     /// <summary>Long pieces that come near an edge are halved, short ones that leave it are joined again, one in a tick. The piece at the drum and those beside a slide have rules of their own.</summary>
     /// <param name="free">Can this node be taken out? Null: none can, nobody knows what is in the way.</param>
-    private void Grade(Func<int, bool>? free, int room)
+    private void Grade(Func<int, bool>? free, int room, int roomForFolds, Func<int, bool> clear)
     {
         for (int i = 1; i < Pieces; i++)
         {
             if (Slides[i] || Slides[i + 1]) continue;
             // At the edge itself they come in at their right length, or each would be cut anew as soon as it is joined to the one before it.
             double wants = Wants(i), most = wants >= PieceLength ? 1.75 : wants <= Short ? 1.02 : 1.5;
-            if (Rest[i] <= most * wants || Pieces >= room) continue;
+            if (Rest[i] <= most * wants || Pieces >= (_folded ? roomForFolds : room)) continue;
+            if (_folded && Rest[i] <= 1.75 * PieceLength && !Edges(i) && (Crammed(i) || !clear(i))) continue;      // what is still in the ground comes out of it first
             Divide(i, Rest[i] / 2);
+            Look();
             i--;
         }
         if (free == null) return;
@@ -404,9 +416,86 @@ internal sealed partial class Chain
         }
         _graded = Fine();
     }
+
+    /// <summary>
+    /// Finds the places where a slack cable is folded. Pieces as long as a long cable has them, 4 m, cannot lie in a curve: slack, the cable stood in corners of up to 180 degrees, that no steel makes, and each was taken in
+    /// with a leap (in the game on 2026-12-31, and test SlackFolds). There it gets short pieces, as beside an edge, and its stiffness opens the fold to a curve. A cable under more pull than bends it to the smallest radius
+    /// of its make goes by the pull, and keeps its long pieces.
+    /// </summary>
+    private void Look(bool tick = false)
+    {
+        _folded = false;
+        bool waits = false;
+        if (_foldPiece >= PieceLength) return;
+        if (_folds.Length < Pieces + 1) (_folds, _angles) = (new bool[Pieces + 32], new double[Pieces + 32]);
+        double most = 0;
+        for (int i = 0; i < Pieces; i++) most = Math.Max(most, Tension[i]);
+        _tight = most > 2 * Draws * _strength;
+        if (_tight) _opened = false;
+        for (int i = 1; i < Pieces; i++)
+        {
+            Vector3D a = X[i] - X[i - 1], b = X[i + 1] - X[i];
+            _angles[i] = Slides[i] || Math.Max(Math.Max(Tension[i - 1], Tension[i]), _ea * Math.Max(a.Length() / Rest[i - 1], b.Length() / Rest[i]) - _ea) > _foldPull ? 0 : Math.Atan2(a.Cross(b).Length(), Vector3D.Dot(a, b));
+        }
+        for (int i = 1; i < Pieces; i++)
+        {
+            double turn = _angles[i], way = 0;
+            if (turn > 0)
+            {
+                for (int k = i - 1; k > 0 && (way += Rest[k]) <= PieceLength / 2; k--) turn += _angles[k];
+                way = 0;
+                for (int k = i + 1; k < Pieces && (way += Rest[k - 1]) <= PieceLength / 2; k++) turn += _angles[k];
+            }
+            bool open = _opened && Math.Min(Rest[i - 1], Rest[i]) < .75 * PieceLength;
+            if (turn > 0 && ByEdge(i)) { _folds[i] = false; continue; }     // that has a rule of its own
+            _folds[i] = turn > (open ? Opens : Folded) && (open || (V[i] - V[i - 1]).LengthSquared() < Calm * Calm && (V[i + 1] - V[i]).LengthSquared() < Calm * Calm);
+            if (!_folds[i]) continue;
+            if (open) _folded = true; else waits = true;
+        }
+        if (tick) _waited = waits && most < Draws * _strength ? _waited + 1 : 0;
+        // slack cable comes off the drum in short pieces: long ones were squeezed into corners before they lay
+        _fresh = _grown > 1e-3 && !_tight && Tension[0] < _foldPull || _fresh && !_tight && _opened;
+        if (_fresh) _folded = true;
+        if (_waited > Waits) _folded = true;
+        else for (int i = 1; i < Pieces; i++) _folds[i] &= _opened && Math.Min(Rest[i - 1], Rest[i]) < .75 * PieceLength;
+        _opened = _folded;
+    }
+    /// <summary>
+    /// A loose piece that is squeezed pushes back like a rod, and half of it is eight times as stiff: cut in two it would push four times the energy out, from nothing, and the cable leapt (test LandBuried).
+    /// So it is cut only where what comes in is next to nothing, and waits otherwise until it has room.
+    /// </summary>
+    private bool Crammed(int piece)
+    {
+        double less = Rest[piece] - (X[piece + 1] - X[piece]).Length();
+        return less > 0 && 3 * Rod(Rest[piece]) * less * less > _mu * Rest[piece] * Stirs * Stirs;
+    }
+    private const double Stirs = .3;       // m/s
+    private bool Edges(int piece) => ByEdge(piece) || ByEdge(piece + 1);
+    private bool ByEdge(int node)
+    {
+        double way = 0;
+        for (int k = node; k > 0 && way <= PieceLength; way += Rest[--k]) if (Slides[k] && !_coarse[k]) return true;
+        way = 0;
+        for (int k = node; k < Pieces && way <= PieceLength; way += Rest[k++]) if (Slides[k] && !_coarse[k]) return true;
+        return false;
+    }
+    private bool[] _folds = [];
+    private double[] _angles = [];
+    private bool _folded;
+    private int _waited;
+    private bool _fresh, _tight;        // slack cable is coming out; the cable draws something
+    private bool _opened;       // there are short pieces because of a fold
+    /// <summary>A fold gets short pieces when its parts move by less than this against each other, m/s, and have done so for so many ticks: not in a cable that is flying, falling, or has just been laid.</summary>
+    private const double Calm = 1; private const int Waits = 30;
+    /// <summary>Nor in one that draws something: more pull than this anywhere, as a share of what breaks it.</summary>
+    private const double Draws = 5e-3;
+    private double _foldPiece = double.PositiveInfinity, _foldPull;
+    /// <summary>Pieces at a fold are at most so many smallest radii long. A turn within one normal piece of more than Folded is a fold, and stays one until it is less than Opens.</summary>
+    private const double Folds = 3.5, Folded = 50 * Math.PI / 180, Opens = 35 * Math.PI / 180;
     /// <summary>Is there an edge that wants short pieces?</summary>
     private bool Fine()
     {
+        if (_folded) return _graded = true;
         if (Short < PieceLength) for (int i = 1; i < Pieces; i++) if (Slides[i] && !_coarse[i]) return _graded = true;
         return false;
     }
@@ -1349,7 +1438,7 @@ double own = stiffness * bend.LengthSquared() / 2; (_gain1[i - 1], _bent1[i - 1]
             if (drawn.Length() is var l && l > longest) X[loose] = X[held] + drawn * (longest / l);
             _weak = -1;
         }
-        var far = new Chain { _mu = _mu, PieceLength = PieceLength, Short = Short, _graded = _graded, Pieces = Pieces - node };
+        var far = new Chain { _mu = _mu, PieceLength = PieceLength, Short = Short, _graded = _graded, _opened = _opened, Pieces = Pieces - node };
         far.Room(far.Pieces);
         for (int i = node; i <= Pieces; i++)
         {
@@ -1373,6 +1462,31 @@ double own = stiffness * bend.LengthSquared() / 2; (_gain1[i - 1], _bent1[i - 1]
 
     /// <summary>The mass of the half piece at one of the two ends, which no node has.</summary>
     public double HalfPiece(int end) => _mu * Rest[end == 0 ? 0 : Pieces - 1] / 2;
+
+    private Vector3D[] _stood = [];
+    private int _stoodPieces;
+    private double _stoodLength;
+    /// <summary>Has nothing of it moved further than this, m, since it was first asked? Once it has, it counts from there.</summary>
+    internal bool Stays(double length, double far)
+    {
+        bool still = OffM <= 0 && _stoodPieces == Pieces && _stoodLength == length;
+        for (int i = 0; i <= Pieces && still; i++) still = (X[i] - _stood[i]).LengthSquared() < far * far;
+        if (still) return true;
+        if (_stood.Length <= Pieces) _stood = new Vector3D[2 * Pieces + 1];
+        Array.Copy(X, _stood, Pieces + 1);
+        (_stoodPieces, _stoodLength) = (Pieces, length);
+        return false;
+    }
+    /// <summary>Does nothing of it move faster than this, m/s? Not the ends: the speed of a body that lies on something still has in it what it would fall in this tick.</summary>
+    internal bool Slower(double fast)
+    {
+        for (int i = 1; i < Pieces; i++) if (V[i].LengthSquared() >= fast * fast || Slides[i] && Math.Abs(Flow[i]) >= fast) return false;
+        return true;
+    }
+    /// <summary>It only trembles where it is: that is taken from it.</summary>
+    internal void Calms() { for (int i = 1; i < Pieces; i++) (V[i], Flow[i]) = (default, 0); }
+    /// <summary>It lies where it lies in this tick (<see cref="Rest"/>).</summary>
+    internal void Rests() { Array.Clear(V, 0, Pieces + 1); _pass = 0; }
 
     /// <summary>Without load, m.</summary>
     public double Length { get { double sum = 0; for (int i = 0; i < Pieces; i++) sum += Rest[i]; return sum; } }

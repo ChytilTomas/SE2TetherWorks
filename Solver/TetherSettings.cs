@@ -55,6 +55,8 @@ internal sealed record TetherSettings
     public double EngineerPushSpeed { get; init; } = 8;
     /// <summary>Friction of the cable on what it touches, as a share of the push there. Steel rope on steel, not oiled, has about this much.</summary>
     public double CableFriction { get; init; } = 0.2;
+    /// <summary>Slack cables that lie still are not calculated anew in every tick until something stirs them (see <see cref="Rest"/>). Off: they always are, for comparison.</summary>
+    public bool CablesRest { get; init; } = true;
     /// <summary>A shot, a rocket or an explosion that would damage a block cuts a cable where it hits it. Off: they go through it.</summary>
     public bool CablesTakeDamage { get; init; } = true;
     /// <summary>The strength: no cable pulls harder, and at more it breaks.</summary>

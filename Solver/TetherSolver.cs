@@ -189,6 +189,10 @@ internal sealed class Tether(int id, double restLength)
         Misses++; WorstMissM = Math.Max(WorstMissM, metres); WorstMissN = Math.Max(WorstMissN, newtons);
     }
 
+    /// <summary>It lies still, and its last solution is given out again (see <see cref="Solver.Rest"/>); null: it is solved. And for so many ticks it has been still.</summary>
+    internal Rest? Rest;
+    internal int Calm;
+
     // solver
     internal Vector3D N;
     internal double Mobility, Softness, Push, Pull, Lambda;
@@ -242,9 +246,28 @@ internal static class TetherSolver
     /// <param name="speedLimit">The game's speed limit (m/s). The engine cuts off what is above it, so a pull that kicks a body harder would not arrive in full.</param>
     public static SolverStats Solve(Span<BodyState> bodies, IReadOnlyList<Tether> tethers, double h, TetherSettings settings, double speedLimit, Joints? joints = null)
     {
+        if (!settings.CablesRest)
+        {
+            foreach (var t in tethers) (t.Rest, t.Calm) = (null, 0);
+            return Awake(bodies, tethers, h, settings, speedLimit, joints);
+        }
+        long start = Stopwatch.GetTimestamp();
+        BodyState[] before = ArrayPool<BodyState>.Shared.Rent(bodies.Length);
+        bodies.CopyTo(before);
+        var others = Rest.Sleep(tethers, bodies, h, joints);
+        var all = others.Count > 0 || tethers.Count == 0 ? Awake(bodies, others, h, settings, speedLimit, joints) : default;
+        if (others.Count > 0) Rest.After(others, tethers, before.AsSpan(0, bodies.Length), bodies, h, joints);
+        ArrayPool<BodyState>.Shared.Return(before);
+        if (others.Count < tethers.Count) foreach (var t in tethers) if (!others.Contains(t)) all = all with { Tethers = all.Tethers + 1, Contacts = all.Contacts + (t.Rub?.Count ?? 0) };
+        return all with { Microseconds = Stopwatch.GetElapsedTime(start).TotalMicroseconds };
+    }
+
+    /// <summary>All but those that rest.</summary>
+    private static SolverStats Awake(Span<BodyState> bodies, IReadOnlyList<Tether> tethers, double h, TetherSettings settings, double speedLimit, Joints? joints)
+    {
         joints?.Begin(bodies, h);
         var goes = joints?.Goes(bodies);
-        foreach (var t in tethers) if (t.Rub is { } rub) rub.Goes = goes;
+        foreach (var t in tethers) if (t.Rub is { } rub) (rub.Goes, rub.Joined) = (goes, joints);
         long start = Stopwatch.GetTimestamp();
         var groups = tethers.Count > 1 ? Groups(bodies, tethers, joints) : null;
         if (groups is not { Count: > 1 }) return Together(bodies, tethers, h, settings, speedLimit, null, joints);

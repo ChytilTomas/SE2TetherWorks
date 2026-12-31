@@ -27,6 +27,8 @@ internal sealed partial class CableTouch
         public Vector3D Com;
         public Matrix3 Arc;
         public double Reach;
+        /// <summary>No joint holds it: what lies under it can lift it.</summary>
+        public bool Free;
     }
     private Mover[] _movers = new Mover[4];
     private int[] _moverOf = [];            // of each obstacle; -1: it stands still, or goes its way whatever the cable does
@@ -54,7 +56,7 @@ internal sealed partial class CableTouch
             double carried = 0; Vector3D unseen = default, turn = default;
             foreach (var (shapes, was, v, w) in _carried) if (ReferenceEquals(shapes, o.Shapes)) (carried, unseen, turn) = (was, bodies[o.Body].V - v, bodies[o.Body].W - w);
             _moverOf[k] = Slots;
-            _movers[Slots++] = new() { Obstacle = k, Body = o.Body, Before = bodies[o.Body].V, Carried = carried, Unseen = unseen, UnseenTurn = turn, Falls = o.Gains * Math.Min(carried, o.Share) };
+            _movers[Slots++] = new() { Obstacle = k, Body = o.Body, Before = bodies[o.Body].V, Carried = carried, Unseen = unseen, UnseenTurn = turn, Free = !Joined?.All.Exists(j => j.A == o.Body || j.B == o.Body) ?? true, Falls = o.Gains * Math.Min(carried, o.Share) };
         }
     }
 

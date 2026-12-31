@@ -446,10 +446,10 @@ internal static class Hooks
                 if (_look.On && WinchLook.Guided.TryGetValue(c.Id, out var line))
                 {
                     if (line != null)
-                        CableLook.Show(render, c.Id, 0, line.Points, line.Node, c.OnGround, _bumps, c.Winch.CableRadius, line.Side, eye);
+                        CableLook.Show(render, c.Id, 0, line.Points, line.Node, c.OnGround, _bumps, c.Winch.CableRadius, line.Side, eye, line.Nozzle, line.Neck, CableEnd.Steel(shown.Cables[i], c.From, line.Points));
                 }
                 else if (c.Winch.Head != HeadState.Gone)
-                    CableLook.Show(render, c.Id, 0, shown.Cables[i], null, c.OnGround, _bumps, c.Winch.CableRadius, null, eye);
+                    CableLook.Show(render, c.Id, 0, shown.Cables[i], null, c.OnGround, _bumps, c.Winch.CableRadius, null, eye, steel: c.From);
             }
             for (int i = 0; i < shown.View.Parts.Length; i++)
             {
@@ -458,7 +458,7 @@ internal static class Hooks
                 int part = 1;
                 for (int k = 0; k < i; k++)
                     if (shown.View.Parts[k].Id == p.Id) part++;
-                CableLook.Show(render, p.Id, part, torn?.Points ?? shown.Parts[i], torn?.Node, p.OnGround, _bumps, p.Radius, torn?.Side, eye);
+                CableLook.Show(render, p.Id, part, torn?.Points ?? shown.Parts[i], torn?.Node, p.OnGround, _bumps, p.Radius, torn?.Side, eye, torn?.Nozzle ?? 0, torn?.Neck ?? 0, torn == null ? p.From : CableEnd.Steel(shown.Parts[i], p.From, torn.Points));
             }
         }
         CableLook.End();

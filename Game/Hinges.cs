@@ -22,9 +22,9 @@ namespace SE2TetherWorks.Game;
 /// <param name="turns">Told in every tick of a rotor or hinge, the bodies of its head and of what it stands on, and pivot and axis (<see cref="Solids.Close"/>).</param>
 internal sealed class Hinges(Scene scene, IPhysics physics, Action<DEntity> moved, Action<object, DEntity, DEntity, Vector3D, Vector3D> turns)
 {
-    /// <summary>The blocks of a grid are looked through again after so many ticks, or when it is joined to more or fewer others.</summary>
+    /// <summary>The blocks of a grid are looked through again when it is joined to more or fewer others, and when blocks came or went, but not before so many ticks: with a large grid it takes 16 ms (in the game, 2026-12-31).</summary>
     private const int Again = 600;
-    private sealed class Known { public int Looked, Joined, Used; public readonly List<(HingeComponent Block, DEntity Of)> Blocks = []; public readonly List<Ram> Rams = []; }
+    private sealed class Known { public int Looked, Joined, Used, Version; public readonly List<(HingeComponent Block, DEntity Of)> Blocks = []; public readonly List<Ram> Rams = []; }
     private sealed class Ram(PistonComponent block) { public readonly PistonComponent Block = block; public readonly DEntity Of = block.Entity.DEntity; public float Told = block.CurrentPosition, Last = block.CurrentPosition; }
     /// <summary>The game moves the shapes of the stages in steps of 5 cm. They are looked at after half of one, m, and once more when the piston stands.</summary>
     private const float Step = .025f;
@@ -72,9 +72,9 @@ internal sealed class Hinges(Scene scene, IPhysics physics, Action<DEntity> move
             if (Entity.TryGetFromDataEntity(new DEntityContext(scene, body))?.TryGet<CubeGridComponent>() is not { } grid) continue;
             if (!_known.TryGetValue(body, out var known)) _known[body] = known = new Known { Looked = int.MinValue / 2 };
             known.Used = _tick;
-            if (_tick - known.Looked >= Again || known.Joined != others.Count)
+            if (known.Joined != others.Count || known.Version != grid.CubeBlockStorage.Version && _tick - known.Looked >= Again)
             {
-                (known.Looked, known.Joined) = (_tick, others.Count);
+                (known.Looked, known.Joined, known.Version) = (_tick, others.Count, grid.CubeBlockStorage.Version);
                 known.Blocks.Clear();
                 var before = known.Rams.ToArray();
                 known.Rams.Clear();

@@ -35,25 +35,36 @@ internal sealed class RopeMesh
     /// <summary>From the eye to the cable, m.</summary>
     public double Nearest;
     private Ring[] _rings = new Ring[256];
+    /// <summary>Where a stretch of the tube is in the vertices and indices; <see cref="From"/> and <see cref="To"/>: how much steel is between its two ends and the head.</summary>
+    public readonly record struct Stretch(int FirstVertex, int Vertices, int FirstIndex, int Indices, double From, double To) { public double Steel => (From + To) / 2; }
+    /// <summary>The tube in stretches, counted from the winch, as long as asked for in <see cref="Cuts"/>; only with <c>cut</c>. Neighbours share the ring between them.</summary>
+    public readonly List<Stretch> Stretches = [];
+    /// <summary>The stretches end so far from the winch, m, the last one at the head: short where the cable goes in, for a stretch is moved as if it was straight.</summary>
+    public static readonly double[] Cuts = [.4, .8, 1.6, 3.2, 6.4, 12.8, 25.6];
+    private (int Vertex, int VertexEnd, int Index, int IndexEnd)[] _joins = new (int, int, int, int)[256];
     private static readonly Vector2[] Round24 = [.. Enumerable.Range(0, 25).Select(k => new Vector2((float)Math.Cos(k % 24 * Math.PI / 12), (float)Math.Sin(k % 24 * Math.PI / 12)))];
 
     /// <param name="points">From the winch to the head.</param>
     /// <param name="nearer">For each point the share of its way to the eye that it is drawn nearer (Bumps), or empty.</param>
     /// <param name="origin">The vertices are counted from here.</param>
     /// <param name="side">Across the rope at the head: where the texture begins. Turned square to the rope and given back.</param>
+    /// <param name="steel">For each point how much steel is between it and the head, m: there the strands are. Empty: by the way along the line. That is not the same where a cable is loose: while the winch pulled in
+    /// folds, the strands stood still in the nozzle or ran out of it a quarter of the time (recording of 2026-12-31, 18:48).</param>
     /// <param name="real">As thin as the cable is, however far: for its shadow.</param>
-    public void Build(ReadOnlySpan<Vector3D> points, ReadOnlySpan<double> nearer, double radius, Vector3D eye, Vector3D origin, ref Vector3 side, bool real = false)
+    public void Build(ReadOnlySpan<Vector3D> points, ReadOnlySpan<double> nearer, double radius, Vector3D eye, Vector3D origin, ref Vector3 side, bool real = false, ReadOnlySpan<double> steel = default, bool cut = false)
     {
         VertexCount = IndexCount = RingCount = 0;
+        Stretches.Clear();
         Nearest = double.MaxValue;
         (Min, Max) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
-        Sample(points, nearer, radius, eye, origin, real);
+        Sample(points, nearer, radius, eye, origin, real, steel);
         if (RingCount < 2)
             return;
         Turn(ref side);
         double turn = Lay * 2 * radius, from = Math.Floor(_rings[0].S / turn) + Turns / 2;
         int last = Write(_rings[0], (float)(_rings[0].S / turn - from));
         Close(0, last, front: true);
+        if (_joins.Length < RingCount) _joins = new (int, int, int, int)[_rings.Length];
         for (int i = 1; i < RingCount; i++)
         {
             if (_rings[i].S / turn - from > Turns / 2)
@@ -62,10 +73,28 @@ internal sealed class RopeMesh
                 last = Write(_rings[i - 1], (float)(_rings[i - 1].S / turn - from));
             }
             int next = Write(_rings[i], (float)(_rings[i].S / turn - from));
+            int index = IndexCount;
             Join(last, _rings[i - 1].Sides, next, _rings[i].Sides);
+            _joins[i] = (last, VertexCount, index, IndexCount);
             last = next;
         }
         Close(RingCount - 1, last, front: false);
+        if (cut) Cut();
+    }
+
+    private void Cut()
+    {
+        int end = RingCount - 1; double way = 0;
+        for (int i = RingCount - 1, k = 0; i >= 1; i--)
+        {
+            way += (_rings[i].At - _rings[i - 1].At).Length();
+            if (i > 1 && (k == Cuts.Length || way < Cuts[k])) continue;
+            var (vertex, index) = i == 1 ? (0, 0) : (_joins[i].Vertex, _joins[i].Index);        // the closed ends belong to the first and the last one
+            var (vertexEnd, indexEnd) = end == RingCount - 1 ? (VertexCount, IndexCount) : (_joins[end].VertexEnd, _joins[end].IndexEnd);
+            Stretches.Add(new(vertex, vertexEnd - vertex, index, indexEnd - index, _rings[end].S, _rings[i - 1].S));
+            end = i - 1;
+            while (k < Cuts.Length && Cuts[k] <= way) k++;
+        }
     }
 
     // for the tests
@@ -74,7 +103,7 @@ internal sealed class RopeMesh
     internal double Thick(int ring) => _rings[ring].Radius;
 
     /// <summary>Rings along the curve, from the head to the winch.</summary>
-    private void Sample(ReadOnlySpan<Vector3D> points, ReadOnlySpan<double> nearer, double radius, Vector3D eye, Vector3D origin, bool real)
+    private void Sample(ReadOnlySpan<Vector3D> points, ReadOnlySpan<double> nearer, double radius, Vector3D eye, Vector3D origin, bool real, ReadOnlySpan<double> steel)
     {
         double length = 0; Vector3D before = points[^1];
         for (int i = points.Length - 2; i >= 0; i--)
@@ -87,7 +116,7 @@ internal sealed class RopeMesh
             double far = Math.Max(.2, Away(points[i], points[i + 1], eye));
             Nearest = Math.Min(Nearest, far);
             double corner = Math.Max((slopeA - step).Length(), (slopeB - step).Length()) / 4;       // how far the curve leaves the straight piece, at most
-            double longest = Lay * 2 * radius * (Turns - 1) / (1.3 * straight);
+            bool known = steel.Length == points.Length; double longest = Lay * 2 * radius * (Turns - 1) / Math.Max(1.3 * straight, known ? 1.3 * (steel[i] - steel[i + 1]) : 0);
             double nearB = nearer.Length > 0 ? nearer[i + 1] : 0, nearA = nearer.Length > 0 ? nearer[i] : 0;
             // in halves of halves, each as long as its own distance to the eye allows: 1024 steps make a piece
             int k = 1024;
@@ -116,7 +145,7 @@ internal sealed class RopeMesh
                 double near = nearA + (nearB - nearA) * u, sight = (eye - at).Length() * (1 - near), wide = Math.Max(radius * (1 - near), real ? 0 : Thinnest(sight) * Corner * Pixel * sight);
                 if (RingCount == _rings.Length)
                     Array.Resize(ref _rings, 2 * _rings.Length);
-                _rings[RingCount++] = new() { At = at + (eye - at) * near - origin, Way = (Vector3)(-Vector3D.Normalize(way)), S = length, Radius = (float)wide, Sides = Sides(wide / (Pixel * Math.Max(.05, sight))) };
+                _rings[RingCount++] = new() { At = at + (eye - at) * near - origin, Way = (Vector3)(-Vector3D.Normalize(way)), S = known ? steel[i] + (steel[i + 1] - steel[i]) * u : length, Radius = (float)wide, Sides = Sides(wide / (Pixel * Math.Max(.05, sight))) };
             }
         }
     }

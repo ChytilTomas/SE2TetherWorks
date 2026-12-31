@@ -489,8 +489,9 @@ internal sealed class Solids(Scene scene, IPhysics physics, Func<DEntityContext,
             (region.Min, region.Max) = (new(double.MaxValue), new(double.MinValue));
             LookAround(t, region, region.Reach, true);
         }
-        // What moves can come from further away than the cable itself ever gets: as fast as the engine lets it, in one tick. So it is looked for in every one.
-        else if (Moving) LookAround(t, region, radius + (2 * fast + Fastest) * h + .5, false);
+        // What moves can come from further away than the cable itself ever gets: as fast as the engine lets it, in one tick. So it is looked for in every one, those above too: left out there, what lies in between was gone
+        // from the list for one tick in ten, and woke every cable at rest.
+        if (Moving) LookAround(t, region, radius + (2 * fast + Fastest) * h + .5, false);
         foreach (var body in region.Bodies)
         {
             if (!_scene.Lives(body)) continue;

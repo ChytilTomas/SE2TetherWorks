@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.2 - smoother cables, alpha
+
+For Space Engineers 2 4.1.1.97, single player. Worlds and blueprints from 0.9.0 and 0.9.1 load as they are.
+
+- Moving and slack cables are drawn smoothly and in their real place. Before, they could jump, flicker or show through blocks.
+- A cable comes out of the nozzle and the head properly, and a loose cable that is wound in looks like it.
+- Slack cables lie in softer bends instead of sharp corners.
+- Cables no longer sink into loose wreckage in ordinary use.
+- Slack cables that lie still cost very little performance. They react at once when something moves them.
+- No more short hitch every 10 seconds with a winch near a large grid that has a rotor, hinge or piston.
+
 ## 0.9.1 - fixes, alpha
 
 For Space Engineers 2 4.1.1.97, single player. Worlds saved with 0.9.0 load as they are.

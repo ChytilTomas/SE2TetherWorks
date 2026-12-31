@@ -74,7 +74,7 @@ Winch and head show the same colour. A head that broke off stays dark.
 
 **By hand:**
 
-1. Download [`SE2TetherWorks_v0.9.1.zip`](https://github.com/ChytilTomas/SE2TetherWorks/releases) and unzip it into a folder of its own.
+1. Download [`SE2TetherWorks_v0.9.2.zip`](https://github.com/ChytilTomas/SE2TetherWorks/releases) and unzip it into a folder of its own.
 2. Double-click `launch.cmd`. It finds the game through Steam and starts it with TetherWorks.
    If it cannot find Steam, run `.\find-game.ps1 -SteamDir "<folder with steam.exe>"` there once in PowerShell.
 
@@ -139,7 +139,9 @@ This is an alpha. Please expect rough edges.
 - Copies and blueprints keep a winch's settings, but start with the head docked.
 - Cables pass through each other, themselves, wheels, loose items and seated players.
 - The 3 m winch's cable jams after about ten turns around a small powered rotor. It sinks in, may break, and slows the game until you let go.
-- A cable bent over more than about 20 edges costs noticeable performance.
+- A cable bent over more than about 20 edges costs noticeable performance. So does a long cable while it moves over rough ground and wreckage, or when a loose piece keeps rattling on it.
+- A cable wound around wreckage that the winch drags against other wreckage can still go through it.
+- The 1 m winch's cable can still fold sharply when it is let out fast onto one spot.
 - Very fast ships or arms can make a cable jump or break early.
 - Grinders and drills do not cut a cable.
 - With DLSS a thin, fast cable leaves a faint trail. Far away, cables look thicker than they are.

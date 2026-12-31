@@ -107,6 +107,55 @@ internal static class CableEnd
         return ([.. line], some ? [.. near] : []);
     }
 
+    /// <summary>
+    /// How much steel is between each point and the head, for a line whose ends <see cref="Into"/> and <see cref="From"/> have led through neck and nozzle: where a point stayed it is known, between two of those it goes by the way.
+    /// </summary>
+    /// <param name="was">The line before that, and <paramref name="steel"/> at its points.</param>
+    public static double[]? Steel(Vector3D[] was, double[]? steel, Vector3D[] points)
+    {
+        if (steel == null || steel.Length != was.Length || was.Length < 2 || points.Length < 2) return null;
+        var of = new double[points.Length]; int known = 0; of[0] = steel[0];
+        for (int i = 1, k = 1; i < points.Length; i++)
+        {
+            double at = 0; bool stayed = i == points.Length - 1;
+            if (!stayed)
+                for (int j = k; j + 1 < was.Length && !stayed; j++)
+                    if (stayed = (was[j] - points[i]).LengthSquared() < 1e-12) (at, k) = (steel[j], j + 1);
+            if (!stayed) continue;
+            double way = 0, gone = 0; for (int j = known; j < i; j++) way += (points[j + 1] - points[j]).Length();
+            for (int j = known + 1; j < i; j++) { gone += (points[j] - points[j - 1]).Length(); of[j] = of[known] + (at - of[known]) * (gone / Math.Max(1e-9, way)); }
+            (of[i], known) = (at, i);
+        }
+        return of;
+    }
+
+    /// <summary>From a drawn part on until a cable on the ground may be drawn nearer to the eye in full, m.</summary>
+    private const double Grows = 1;
+    /// <summary>
+    /// A cable on the ground is drawn nearer to the eye than it is (Bumps); inside the nozzle and the head's neck it is not, or it is drawn over them although its place on the screen is right (seen by the user, recording of
+    /// 2026-12-31, 18:33). How much of that is allowed at each point: none within the part, all of it <see cref="Grows"/> behind it.
+    /// </summary>
+    /// <param name="first">So much of the cable at its beginning is inside a drawn part, m; 0: there is none.</param>
+    /// <param name="last">The same at its end.</param>
+    public static void Nearer(ReadOnlySpan<Vector3D> points, Span<double> nearer, double first, double last)
+    {
+        double from = 0;
+        if (first > 0)
+            for (int i = 0; i < points.Length && from < first + Grows; i++)
+            {
+                if (i > 0) from += (points[i] - points[i - 1]).Length();
+                nearer[i] *= Share((from - first) / Grows);
+            }
+        from = 0;
+        if (last > 0)
+            for (int i = points.Length - 1; i >= 0 && from < last + Grows; i--)
+            {
+                if (i < points.Length - 1) from += (points[i + 1] - points[i]).Length();
+                nearer[i] *= Share((from - last) / Grows);
+            }
+        static double Share(double x) { x = Math.Clamp(x, 0, 1); return x * x * (3 - 2 * x); }
+    }
+
     /// <summary>The smooth curve through the nodes that the cable is drawn with, and its direction, in the piece after node <paramref name="i"/>.</summary>
     public static (Vector3D At, Vector3D Way) Smooth(Vector3D[] nodes, int i, double u)
     {
@@ -121,11 +170,16 @@ internal static class CableEnd
         double long_ = step.Length();
         return (a, b, i > 0 ? Slope(a - nodes[i - 1], step, long_) : step, i + 2 < nodes.Length ? Slope(step, nodes[i + 2] - b, long_) : step);
     }
+    private const double Swing = 3;
     /// <summary>The curve's way where the pieces <paramref name="before"/> and <paramref name="after"/> meet, for a piece of that length.</summary>
     private static Vector3D Slope(Vector3D before, Vector3D after, double length)
     {
         double h1 = before.Length(), h2 = after.Length();
-        return h1 < 1e-9 || h2 < 1e-9 ? (before + after) / 2 : (before * (h2 / h1) + after * (h1 / h2)) * (length / (h1 + h2));
+        if (h1 < 1e-9 || h2 < 1e-9) return (before + after) / 2;
+        var way = (before * (h2 / h1) + after * (h1 / h2)) * (length / (h1 + h2));
+        // beside a short piece across it a long one would swing out by up to a sixth of its length: through a block that the cable only passes
+        double most = Swing * Math.Min(h1, h2), long_ = way.Length();
+        return long_ > most ? way * (most / long_) : way;
     }
     public static Vector3D Hermite(Vector3D a, Vector3D slopeA, Vector3D b, Vector3D slopeB, double u)
     {

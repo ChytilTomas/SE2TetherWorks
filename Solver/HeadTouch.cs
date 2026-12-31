@@ -85,6 +85,13 @@ internal sealed class HeadTouch
     public bool Touching { get { for (int i = 0; i < Count; i++) if (Contacts[i].On) return true; return false; } }
     public bool Valid => BodyState.Ok(Sum);
 
+    /// <summary>All as it was solved before, for a head that lies still (<see cref="Rest"/>).</summary>
+    internal void Again(ReadOnlySpan<Contact> was, in Vector3D at)
+    {
+        (At, Out) = (at, default);
+        for (int i = 0; i < Count; i++) (Contacts[i].Impulse, Contacts[i].On) = (was[i].Impulse, was[i].On);
+    }
+
     internal bool Known(ReadOnlySpan<BodyState> bodies)
     {
         var sum = Pull;
