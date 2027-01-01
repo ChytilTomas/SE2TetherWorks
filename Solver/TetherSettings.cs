@@ -57,6 +57,8 @@ internal sealed record TetherSettings
     public double CableFriction { get; init; } = 0.2;
     /// <summary>Slack cables that lie still are not calculated anew in every tick until something stirs them (see <see cref="Rest"/>). Off: they always are, for comparison.</summary>
     public bool CablesRest { get; init; } = true;
+    /// <summary>How strongly a storm's wind pushes cables, free heads and broken ends: 1 = as the game pushes grids, 0 = not at all. What hangs on a cable has the game's own wind either way.</summary>
+    public double WindStrength { get; init; } = 1;
     /// <summary>A shot, a rocket or an explosion that would damage a block cuts a cable where it hits it. Off: they go through it.</summary>
     public bool CablesTakeDamage { get; init; } = true;
     /// <summary>The strength: no cable pulls harder, and at more it breaks.</summary>
@@ -153,6 +155,7 @@ internal sealed record TetherSettings
             MaxPieces = (int)Range(MaxPieces, 24, 128, Default.MaxPieces, nameof(MaxPieces)),
             EngineerPushSpeed = Range(EngineerPushSpeed, 0, 50, Default.EngineerPushSpeed, nameof(EngineerPushSpeed)),
             CableFriction = Range(CableFriction, 0, 1, Default.CableFriction, nameof(CableFriction)),
+            WindStrength = Range(WindStrength, 0, 5, Default.WindStrength, nameof(WindStrength)),
             MaxTensionN = Range(MaxTensionN, 1, 1e9, Default.MaxTensionN, nameof(MaxTensionN)),
             MinLengthM = minLength,
             MaxLengthM = Range(MaxLengthM, minLength, 5000, Default.MaxLengthM, nameof(MaxLengthM)),

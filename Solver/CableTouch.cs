@@ -164,6 +164,8 @@ internal sealed partial class CableTouch
     public int OnGround { get { int n = 0; foreach (ref readonly var c in Contacts) if (c.Hull.Ground && c.Load > 0) n++; return n; } }
     public double Microseconds { get; private set; }
     public ReadOnlySpan<Contact> Contacts => _now.AsSpan(0, _count);
+    /// <summary>Did this piece lie on something in the last tick, or next to it, closer than it is thick?</summary>
+    internal bool Near(int piece) { for (int i = 0; i < _count; i++) if (_now[i].Piece == piece && _now[i].Wanted * _h > -2 * Radius) return true; return false; }
 
     /// <summary>
     /// What the grids at both ends still get to move in this tick besides their speed (<see cref="Tether.FallsA"/>): a place on the first or the last piece goes with them. Without it a

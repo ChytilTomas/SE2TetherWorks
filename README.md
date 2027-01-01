@@ -12,6 +12,7 @@ Steel cables with real physics for Space Engineers 2. Three winches, three magne
 - **Engineers feel it too.** They push cables aside, and a tight cable holds them back.
 - **Real forces on both ends.** The lighter grid moves more, and an off-centre pull turns it. The grids stay separate.
 - **A magnetic head.** It locks straight on to other grids and to the ground. Anchors are optional and made only for precise locking: the head centres itself in the socket. Only force passes through: no electricity, no items, no access.
+- **Storm wind.** The game's storms push hanging cables and free heads. Walls give shelter.
 - **Honest limits.** The motor stalls, the brake slips, the magnet lets go, the cable snaps. Each has its own limit.
 - **Repair by welding.** A broken cable damages its winch. Weld the winch up and it has a new cable.
 - **Part of the game's own controls.** Control panel, toolbar, block groups, timers and event controllers all work.
@@ -74,7 +75,7 @@ Winch and head show the same colour. A head that broke off stays dark.
 
 **By hand:**
 
-1. Download [`SE2TetherWorks_v0.9.2.zip`](https://github.com/ChytilTomas/SE2TetherWorks/releases) and unzip it into a folder of its own.
+1. Download [`SE2TetherWorks_v0.10.0.zip`](https://github.com/ChytilTomas/SE2TetherWorks/releases) and unzip it into a folder of its own.
 2. Double-click `launch.cmd`. It finds the game through Steam and starts it with TetherWorks.
    If it cannot find Steam, run `.\find-game.ps1 -SteamDir "<folder with steam.exe>"` there once in PowerShell.
 
@@ -106,6 +107,7 @@ All of these are in the control panel. The buttons and settings also work from t
 | **Extend, Retract, Reverse, Stop** | Run the motor. The newest command counts |
 | **Velocity, Control Velocity** | Speed for the buttons, and for Control by mouse |
 | **Min Length, Max Length** | Where the motor stops |
+| **Free Spool** | Lets the cable run out when something pulls it, up to Max Length. Any motor command ends it |
 | **Magnetic Attraction** | Draws the free head to a surface in reach |
 | **Autolock** | Locks as soon as the head sits properly |
 | **Lock, Unlock, Switch Lock** | Lock by hand, let go, or change over |
@@ -125,6 +127,7 @@ The brake needs no electricity and closes by itself whenever the motor stops.
 | `SoundVolume` | 1 | Volume of the winches, 0 to 3 |
 | `LockSounds` | `MagneticPlate` | Lock sounds: `MagneticPlate`, `Connector` or `None` |
 | `CablesTakeDamage` | on | Shots, rockets and explosions cut cables |
+| `WindStrength` | 1 | How strongly storms push cables, 0 to 5; 0 = not at all |
 | `Light`, `Medium`, `Heavy` | | All values of the 1 m, 1.5 m and 3 m winch: strength, length, speed, power and more |
 | `ShowReadings`, `TestKeys` | off | On-screen readings and test keys, for troubleshooting |
 

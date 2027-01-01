@@ -38,7 +38,7 @@ namespace SE2TetherWorks.Game;
 [FeatureDeclarations]
 internal static class Hooks
 {
-    private static Feature _physics = null!, _keys = null!, _drawing = null!, _building = null!, _sound = null!, _look = null!, _marks = null!, _ropes = null!, _smooth = null!, _saving = null!, _damage = null!;
+    private static Feature _physics = null!, _keys = null!, _drawing = null!, _building = null!, _sound = null!, _look = null!, _marks = null!, _ropes = null!, _smooth = null!, _saving = null!, _damage = null!, _wind = null!;
 
     private sealed class Key(string id, string normal)
     {
@@ -55,9 +55,9 @@ internal static class Hooks
             _down = down;
         }
     }
-    private sealed record KeySet(Key End, Key Head, Key Push, Key Longer, Key Shorter, Key Next, Key Switch, Key GridSwitch, Key Faster, Key Slower, Key ReleaseLast, Key ReleaseAll)
+    private sealed record KeySet(Key End, Key Head, Key Push, Key Longer, Key Shorter, Key Next, Key Switch, Key GridSwitch, Key Faster, Key Slower, Key ReleaseLast, Key ReleaseAll, Key Storm)
     {
-        public Key[] All { get; } = [End, Head, Push, Longer, Shorter, Next, Switch, GridSwitch, Faster, Slower, ReleaseLast, ReleaseAll];
+        public Key[] All { get; } = [End, Head, Push, Longer, Shorter, Next, Switch, GridSwitch, Faster, Slower, ReleaseLast, ReleaseAll, Storm];
     }
 
     // client thread
@@ -89,15 +89,18 @@ internal static class Hooks
         _marks = Feature.Define("Marks of hits on moving parts", WinchLook.DeclareHits, _look);
         _sound = Feature.Define("Sounds of the winches", WinchSounds.Declare, _keys);      // played from the client's tick, which is that feature's hook
         _saving = Feature.Define("Saving of winches and cables", Saving.Declare);
+        _wind = Feature.Define("Storms blow on cables", _ => { }, _physics);
         _damage = Feature.Define("Shots and explosions cut cables", Damage.Declare, _physics);
         Notices.Declare();
     }
+
+    public static void InWind(Action what) => _wind.Run(what);
 
     /// <summary>Has .NET translate the plugin's own part of a tick before the first one. Runs nothing of it.</summary>
     public static int Prepare()
     {
         int done = 0;
-        foreach (var type in new[] { typeof(Tethers), typeof(BodyReader), typeof(Magnet), typeof(GridPower), typeof(Access), typeof(Readings), typeof(BuildGuard), typeof(Damage), typeof(Saving), typeof(SavedText), typeof(SavedWinch), typeof(SavedCable), typeof(Sounds.Hearing), typeof(Sounds.SoundRules), typeof(WinchSounds), typeof(WinchVoices), typeof(WinchLook), typeof(CableLook), typeof(Looks.RopeMesh), typeof(Looks.WinchPose), typeof(Looks.HeadLook), typeof(Looks.Lamps) }.SelectMany(t => t.GetNestedTypes(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public).Append(t)))
+        foreach (var type in new[] { typeof(Tethers), typeof(BodyReader), typeof(Magnet), typeof(GridPower), typeof(Access), typeof(Readings), typeof(BuildGuard), typeof(Damage), typeof(Storms), typeof(Saving), typeof(SavedText), typeof(SavedWinch), typeof(SavedCable), typeof(Sounds.Hearing), typeof(Sounds.SoundRules), typeof(WinchSounds), typeof(WinchVoices), typeof(WinchLook), typeof(CableLook), typeof(Looks.RopeMesh), typeof(Looks.WinchPose), typeof(Looks.HeadLook), typeof(Looks.Lamps) }.SelectMany(t => t.GetNestedTypes(System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public).Append(t)))
             foreach (var method in type.GetMethods((System.Reflection.BindingFlags)0x3E))      // declared here, static or not, public or not
                 if (!type.ContainsGenericParameters && !method.ContainsGenericParameters && !method.IsAbstract)
                     try { System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(method.MethodHandle); done++; }
@@ -163,7 +166,7 @@ internal static class Hooks
         _sound.Run(() => WinchSounds.Update(client, _shown?.View, _shown?.Cables));
         var keys = _keySet ??= new(new("end", "Keyboard::Numpad1"), new("head", "Keyboard::Numpad7"), new("push", "Keyboard::Numpad3"), new("longer", "Keyboard::Numpad8"),
             new("shorter", "Keyboard::Numpad2"), new("next", "Keyboard::Numpad5"), new("switch", "Keyboard::Numpad4"), new("gridSwitch", "Keyboard::Numpad9"),
-            new("faster", "Keyboard::NumpadAdd"), new("slower", "Keyboard::NumpadSubtract"), new("release", "Keyboard::NumpadDecimal"), new("releaseAll", "Keyboard::Numpad0"));
+            new("faster", "Keyboard::NumpadAdd"), new("slower", "Keyboard::NumpadSubtract"), new("release", "Keyboard::NumpadDecimal"), new("releaseAll", "Keyboard::Numpad0"), new("storm", "Keyboard::Numpad6"));
         var engine = Singleton<VRageCore>.Instance.Engine;
         var window = engine.Single<IPlatformWindows>().Window;
         var keyboard = engine.Get<InputEngineComponent>().DeviceManager.Keyboard;
@@ -184,6 +187,7 @@ internal static class Hooks
         if (keys.Slower.Pressed) Send(Tethers.Ask.Slower);
         if (keys.ReleaseLast.Pressed) Send(Tethers.Ask.ReleaseLast);
         if (keys.ReleaseAll.Pressed) Send(Tethers.Ask.ReleaseAll);
+        if (keys.Storm.Pressed) Send(Tethers.Ask.Storm);
         bool winding = keys.Longer.Held != keys.Shorter.Held;       // the server makes the steps, evenly
         if (keys.Longer.Pressed || keys.Shorter.Pressed) _press++;
         if (winding) Send(keys.Longer.Held ? Tethers.Ask.Out : Tethers.Ask.In);

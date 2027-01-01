@@ -129,6 +129,8 @@ internal sealed class SavedWinch
     public float MaxLength { get; set; }
     public bool Attraction { get; set; }
     public bool AutoLock { get; set; }
+    /// <summary>Only in the save of a world: a copy or a blueprint starts with its brake closed.</summary>
+    public bool FreeSpool { get; set; }
     /// <summary>A <see cref="TetherAttachmentMode"/> and a <see cref="CableState"/>, by name.</summary>
     public string? Attachment { get; set; }
     public string? Cable { get; set; }

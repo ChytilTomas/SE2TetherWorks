@@ -51,6 +51,8 @@ internal sealed class HeadTouch
 
     public readonly Contact[] Contacts = new Contact[Most];
     public int Count;
+    /// <summary>It lies on something, or as good as.</summary>
+    internal bool Near { get { for (int i = 0; i < Count; i++) if (Contacts[i].Gap < .02) return true; return false; } }
     public double Friction = 0.5;
     /// <summary>The magnet's pull on the head in this tick, N·s, and where the same acts backwards: a point on the line of the pull.</summary>
     public Vector3D Pull, PulledPoint;

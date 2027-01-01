@@ -40,7 +40,7 @@ namespace SE2TetherWorks.Game;
 /// </summary>
 internal static class Tethers
 {
-    public enum Ask { End, Head, Push, ReleaseLast, ReleaseAll, Out, In, Stop, Next, Switch, GridSwitch, Faster, Slower }
+    public enum Ask { End, Head, Push, ReleaseLast, ReleaseAll, Out, In, Stop, Next, Switch, GridSwitch, Faster, Slower, Storm }
     /// <param name="Press">Counts the presses of the keys for out and in: as long as one is held, it is one command.</param>
     public readonly record struct Command(Session Server, Ask What, Vector3D Eye, Vector3 Look, int Press);
 
@@ -169,6 +169,7 @@ internal static class Tethers
     private static readonly Joints Joined = new();
     private static Lands? _lands;
     private static Ground? _ground;
+    private static Storms? _storms;
     private static int _groundTurn;
     private static IVelocityLimitProvider? _limits;
     private static readonly List<Cable> Cables = [];
@@ -202,6 +203,7 @@ internal static class Tethers
             _reader = new BodyReader(server.Scene, _physics) { SpinMost = _limits.AngularVelocityLimit };
             _lands = new Lands(server.Scene, _physics, new GroundNews(TerrainOf, OnTerrainChange));
             _solids = new Solids(server.Scene, _physics, MayTouch, BlockOfShape, _lands) { Says = Log.Write, Listens = OnShapeChange, Gravity = GravityOf, Fastest = _limits.LinearVelocityLimit };
+            _storms = new Storms(server, _physics, text => { Say(text); Notices.Warn(text); });
             _hinges = new Hinges(server.Scene, _physics, body => _solids?.Changed(body), (of, head, foot, pivot, axis) => _solids?.Close(of, head, foot, pivot, axis));
             var probe = server.Get<ISpaceProbeSystem>();
             _ground = new Ground(box => LoadGround(server.Scene, probe, box), space => _ = GiveBack(space, server.Scene), Log.Write);
@@ -317,6 +319,7 @@ internal static class Tethers
         Joined.All.Clear();
         _lands = null;
         _ground = null;
+        _storms = null;
         _reader = null;
         _physics = null;
         _limits = null;
@@ -406,6 +409,7 @@ internal static class Tethers
         long around = System.Diagnostics.Stopwatch.GetTimestamp();
         Surround(settings, h);
         _hinges!.Find(_reader, Joined, h);
+        Blow(settings, h);
         double surroundings = System.Diagnostics.Stopwatch.GetElapsedTime(around).TotalMicroseconds;
         bool records = settings.ReadingsPerSecond > 0;
         if (records) { Moments.Says ??= Log.Write; Moments.Note(_reader.Bodies); }
@@ -548,6 +552,26 @@ internal static class Tethers
             Set(c.Left?.Stump.Near, c.Left?.Near!, false, true);
             Set(c.Left?.Stump.Far?.Cable, c.Left?.Far!, true, false);
         }
+    }
+
+    /// <summary>The wind for everything that is solved in this tick. Should the game have changed there, it is calm and all else goes on.</summary>
+    private static void Blow(TetherSettings settings, double h)
+    {
+        foreach (var t in Solving)
+            if (t.Wind is { } calm) calm.Blows = default;
+        Hooks.InWind(() =>
+        {
+            bool blows = settings.WindStrength > 0 && _storms!.Blow();
+            if (blows)
+                foreach (var c in Cables)
+                {
+                    void On(Tether? t) { if (t is { State: not TetherState.Released }) _storms!.On(t, c.A.Grid.Data, c.Own, c.Own.Winch.HeadRadiusM, h); }
+                    On(c.Tether);
+                    On(c.Left?.Stump.Near);
+                    On(c.Left?.Stump.Far?.Cable);
+                }
+            _storms!.Says(blows, h, Solving, settings.TestKeys);
+        });
     }
 
     private static double PeoplePush(TetherSettings settings) => settings.CableTouchesMoving ? settings.EngineerPushSpeed : 0;
@@ -773,6 +797,7 @@ internal static class Tethers
         WinchState.MagneticOverload => "Magnetic Overload",
         WinchState.BrokenCable => "Broken Cable",
         WinchState.NoCable => "Not Finished",
+        WinchState.FreeSpool => "Free Spool",
         _ => state.ToString(),
     };
 
@@ -966,6 +991,7 @@ internal static class Tethers
             case Ask.End: MarkEnd(server, c, settings); break;
             case Ask.Head: PlaceHead(server, c, settings); break;
             case Ask.Push: PushGrid(server, c, settings); break;
+            case Ask.Storm: Hooks.InWind(() => { string says = _storms!.Call(c.Eye); Say(says); Notices.Warn(says); }); break;
             case Ask.ReleaseLast when _first != null: _first = null; Unwatch(); Say("First end forgotten"); break;
             case Ask.ReleaseLast when Cables.Count > 0: Release(Cables[^1], "by key"); break;
             case Ask.ReleaseAll:
@@ -1150,7 +1176,9 @@ internal static class Tethers
                     c.Winch.Switch(block.Working && block.Built);
                     continue;
                 }
+                bool free = block.Control.FreeSpool;        // no command is carried on, but a switch is no command: it was saved with the world
                 block.Control.Stop();
+                block.Control.FreeSpool = free;
                 var drum = OwnOf(block.Kind).Winch;
                 c = new Cable(block.Cable != CableState.Whole ? Winch.WithoutCable(++_lastId, drum, block.Control, unfinished: block.Cable == CableState.Unfinished) : Winch.Docked(++_lastId, drum, block.Control), end, null, new GridPower(server, end.Grid, end.Block), block, NewMagnet(block.Kind));
                 Cables.Add(c);
@@ -1287,7 +1315,10 @@ internal static class Tethers
     {
         foreach (var c in Cables)
         {
-            if (c.Block is not { } block || --c.Quieter > 0)
+            if (c.Block is not { } block)
+                continue;
+            block.FollowFreeSpool();
+            if (--c.Quieter > 0)
                 continue;
             c.Quieter = 6;
             var w = c.Winch;

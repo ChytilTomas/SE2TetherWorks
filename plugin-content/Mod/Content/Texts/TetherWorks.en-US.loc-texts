@@ -17,6 +17,7 @@
   "TW_Lock": "Lock",
   "TW_Unlock": "Unlock",
   "TW_SwitchLock": "Switch Lock",
+  "TW_FreeSpool": "Free Spool",
   "TW_Attraction": "Magnetic Attraction",
   "TW_AutoLock": "Autolock",
   "TW_Attachment": "Attachment Mode",

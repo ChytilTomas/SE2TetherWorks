@@ -591,6 +591,7 @@ internal sealed partial class Chain
         // half of the outermost pieces has no node of its own: the grid carries its weight
         _loadA = t.GravityA * (_mu * Rest[0] / 2 * h) + _kickA;
         _loadB = t.GravityB * (_mu * Rest[n - 1] / 2 * h) + _kickB;
+        if (t.Wind is { } wind && wind.Blows != default) Blow(wind, b.V);
 
         for (int i = 0; i < n; i++)
         {
@@ -1464,6 +1465,21 @@ double own = stiffness * bend.LengthSquared() / 2; (_gain1[i - 1], _bent1[i - 1]
     public double HalfPiece(int end) => _mu * Rest[end == 0 ? 0 : Pieces - 1] / 2;
 
     private Vector3D[] _stood = [];
+    /// <summary>What the wind does to every piece, half of it at each of its nodes; at the ends the grids have it, like the weight there. A head that hangs free has its own besides.</summary>
+    private void Blow(Wind wind, Vector3D head)
+    {
+        int n = Pieces;
+        double along = 0, length = Length;
+        for (int i = 0; i < n; i++)
+        {
+            var half = wind.On((along + Rest[i] / 2) / length, X[i + 1] - X[i], (V[i] + V[i + 1]) / 2, _rub?.Near(i) == true) * (_h / 2);
+            if (i > 0) _free[i] += half / Mass(i); else _loadA += half;
+            if (i + 1 < n) _free[i + 1] += half / Mass(i + 1); else _loadB += half;
+            along += Rest[i];
+        }
+        if (_touch != null) _loadB += wind.OnHead(head, _touch.Near) * _h;
+    }
+
     private int _stoodPieces;
     private double _stoodLength;
     /// <summary>Has nothing of it moved further than this, m, since it was first asked? Once it has, it counts from there.</summary>

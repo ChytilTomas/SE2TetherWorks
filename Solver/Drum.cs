@@ -24,12 +24,20 @@ internal sealed class Drum(double mass)
     /// <summary>The clutch slips in this tick: only the drum itself is left to be slowed down, and the motor pulls with what it has.</summary>
     internal bool Slips;
     /// <summary>The drum without the motor, as a share of all.</summary>
-    private const double Bare = 0.01;
+    internal const double Bare = 0.01;
     internal double Felt => Slips ? Mass * Bare : Mass;
     /// <summary>The strongest force that can hold the drum when it stands or runs out, N.</summary>
     public double MostHolding;
     /// <summary>So much cable is left on the drum once the wanted length is out, m. Its end is fixed to the drum.</summary>
     public double Left;
+
+    /// <summary>
+    /// Let go: nothing turns it but the cable, against <see cref="Drag"/>. What runs faster than <see cref="Fastest"/> is braked, by <see cref="Grip"/> for every m/s above that, and never by more than
+    /// <see cref="MostHolding"/>. It gives way only outwards: whoever sets this asks for a rate of 0. Who lets it go, and why, is not known here.
+    /// </summary>
+    public bool Free;
+    /// <summary>N, m/s and N per m/s.</summary>
+    public double Drag, Fastest, Grip;
 
     /// <summary>By how much the cable is stretched where it leaves the drum. It is wound on like that: the drum turns so much further than the length changes.</summary>
     public double Stretch { get; internal set; }
@@ -49,6 +57,18 @@ internal sealed class Drum(double mass)
         double inertia = Felt / h, power = Slips ? double.PositiveInfinity : MostPower, start = asked - inertia * (Wanted - Rate), both = softer + inertia;       // start: the force it takes if nothing gives way
         double most = Math.Max(0, Left / h);
         extra = 0; firm = 1;
+        if (Free)
+        {   // friction, then a brake that grows with the speed, then one that slips: the pull never falls when the cable is drawn further out
+            if (start <= Drag) return asked;
+            (extra, firm) = ((start - Drag) / both, inertia / both);
+            if (extra > Fastest)
+            {
+                (extra, firm) = ((start - Drag + Grip * Fastest) / (both + Grip), (inertia + Grip) / (both + Grip));
+                if (Drag + Grip * (extra - Fastest) > MostHolding) (extra, firm) = ((start - MostHolding) / both, inertia / both);
+            }
+            if (extra > most) (extra, firm) = (most, 1);
+            return asked - softer * extra;
+        }
         if (Wanted >= 0 ? start <= MostHolding : start <= Math.Min(MostWinding, power / -Wanted)) return asked;
         firm = inertia / both;
         if (Wanted < 0)

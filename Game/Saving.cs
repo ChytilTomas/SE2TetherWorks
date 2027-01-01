@@ -86,6 +86,7 @@ internal static class Saving
             if (_thread == Environment.CurrentManagedThreadId)
             {
                 _saved++;
+                saved.FreeSpool = winch.Control.FreeSpool;
                 try
                 {
                     Tethers.Save(winch, saved);

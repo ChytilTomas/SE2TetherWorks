@@ -86,6 +86,8 @@ public partial class WinchBlockComponent : Component, IInSceneListener
     [SyncProperty(Flags = SyncPropertyFlags.PrivateSetter)] private float _controlVelocity;
     [SyncProperty(Flags = SyncPropertyFlags.PrivateSetter)] private float _minLength;
     [SyncProperty(Flags = SyncPropertyFlags.PrivateSetter)] private float _maxLength;
+    /// <summary>Follows <see cref="WinchControl.FreeSpool"/>, which the winch and every command can end.</summary>
+    [SyncProperty(Flags = SyncPropertyFlags.PrivateSetter)] private bool _freeSpool;
     [SyncProperty(Flags = SyncPropertyFlags.PrivateSetter)] private bool _attraction;
     [SyncProperty(Flags = SyncPropertyFlags.PrivateSetter)] private bool _autoLock;
     [SyncProperty(Flags = SyncPropertyFlags.PrivateSetter)] private TetherAttachmentMode _attachment;
@@ -126,13 +128,14 @@ public partial class WinchBlockComponent : Component, IInSceneListener
         _controlVelocity = Sound(saved.ControlVelocity, 0) is > 0 and var own ? Math.Clamp(own, (float)WinchControl.LeastVelocity, MostVelocity) : _velocity;
         (_attraction, _autoLock) = (saved.Attraction, saved.AutoLock);
         _attachment = Enum.TryParse<TetherAttachmentMode>(saved.Attachment, ignoreCase: true, out var mode) && Enum.IsDefined(mode) ? mode : TetherAttachmentMode.PreferAnchors;
+        Control.FreeSpool = _freeSpool = saved.FreeSpool;
         Pending = saved.Out != null ? saved : null;
         // before the first event controller asks: else it sees a winch that is not locked, then one that is, and runs its actions for both
         Now = new(Pending?.Out!.Locked == true && Cable == CableState.Whole, Cable == CableState.Broken, MathF.Round((float)Sound((float)(Pending?.Out!.Length ?? 0), 0), 2), Pending?.Out!.Pull is { Length: > 0 } pull ? MathF.Round(Sound((float)(pull.Max() / 1000), 0), 2) : 0);
         Tell(loading: true);
     }
 
-    /// <summary>Settings and state for a save, a copy or a blueprint. Where the cable is, is added by <see cref="Saving"/>.</summary>
+    /// <summary>Settings and state for a save, a copy or a blueprint. Where the cable is, and whether the drum runs free, is added by <see cref="Saving"/> for a world alone.</summary>
     internal SavedWinch ToSave() => new() { Velocity = Velocity, ControlVelocity = ControlVelocity, MinLength = MinLength, MaxLength = MaxLength, Attraction = Attraction, AutoLock = AutoLock, Attachment = Attachment.ToString(), Cable = Cable.ToString() };
 
     void IInSceneListener.OnAddedToScene() => All[this] = 0;
@@ -237,6 +240,17 @@ public partial class WinchBlockComponent : Component, IInSceneListener
         Tell();
     }
 
+    /// <summary>What already stands so is only an open panel that says it once more: meanwhile a command may have ended it.</summary>
+    internal void SetFreeSpool(bool on)
+    {
+        if (FreeSpool == on) return;
+        WinchCommands.Add(this, on ? "Free Spool on" : "Free Spool off");
+        Control.FreeSpool = on;
+        FollowFreeSpool();
+    }
+    /// <summary>In every tick: panel and toolbar show what is so.</summary>
+    internal void FollowFreeSpool() { if (FreeSpool != Control.FreeSpool) FreeSpool = Control.FreeSpool; }
+
     internal void SetAttraction(bool on) { Attraction = on; Tell(); }
     internal void SetAutoLock(bool on) { AutoLock = on; Tell(); }
     internal void SetAttachment(TetherAttachmentMode mode) { if (Enum.IsDefined(mode)) Attachment = mode; Tell(); }
@@ -245,6 +259,7 @@ public partial class WinchBlockComponent : Component, IInSceneListener
     [ControlVelocityProperty, Server("LocalOnly")] private void OnControlVelocity(float value) => _controlVelocity = value;
     [MinLengthProperty, Server("LocalOnly")] private void OnMinLength(float value) => _minLength = value;
     [MaxLengthProperty, Server("LocalOnly")] private void OnMaxLength(float value) => _maxLength = value;
+    [FreeSpoolProperty, Server("LocalOnly")] private void OnFreeSpool(bool value) => _freeSpool = value;
     [AttractionProperty, Server("LocalOnly")] private void OnAttraction(bool value) => _attraction = value;
     [AutoLockProperty, Server("LocalOnly")] private void OnAutoLock(bool value) => _autoLock = value;
     [AttachmentProperty, Server("LocalOnly")] private void OnAttachment(TetherAttachmentMode value) => _attachment = value;
@@ -303,6 +318,8 @@ public partial class WinchBlockDetailModel : BlockDetailModel
     private float _maxLength;
 
     // Switches. The game makes three things of each for the toolbar: Switch, and Set to on or to off.
+    [Notify, Label("TW_FreeSpool"), InheritAllToProperty, SyncFromClients(null), Bind<Prop<WinchBlockComponent.FreeSpoolProperty, bool>>]
+    private bool _freeSpool;
     [Notify, Label("TW_Attraction"), InheritAllToProperty, SyncFromClients(null), Bind<Prop<WinchBlockComponent.AttractionProperty, bool>>]
     private bool _attraction;
     [Notify, Label("TW_AutoLock"), InheritAllToProperty, SyncFromClients(null), Bind<Prop<WinchBlockComponent.AutoLockProperty, bool>>]
@@ -366,7 +383,7 @@ internal partial class WinchBlockDetailModelServer : WinchBlockDetailModel, IDis
             _winch.Control.Stop();
             return;
         }
-        if (e.PropertyName is not (nameof(Velocity) or nameof(ControlVelocity) or nameof(MinLength) or nameof(MaxLength) or nameof(Extend) or nameof(Retract) or nameof(Reverse) or nameof(Lock) or nameof(Unlock) or nameof(SwitchLock) or nameof(Attraction) or nameof(AutoLock) or nameof(Attachment) or nameof(ResetCable)) || !_winch.MayUse)
+        if (e.PropertyName is not (nameof(Velocity) or nameof(ControlVelocity) or nameof(MinLength) or nameof(MaxLength) or nameof(Extend) or nameof(Retract) or nameof(Reverse) or nameof(Lock) or nameof(Unlock) or nameof(SwitchLock) or nameof(FreeSpool) or nameof(Attraction) or nameof(AutoLock) or nameof(Attachment) or nameof(ResetCable)) || !_winch.MayUse)
             return;
         switch (e.PropertyName)
         {
@@ -380,6 +397,7 @@ internal partial class WinchBlockDetailModelServer : WinchBlockDetailModel, IDis
             case nameof(Lock): WinchCommands.Add(_winch, "Lock"); _winch.Control.Lock(); break;
             case nameof(Unlock): WinchCommands.Add(_winch, "Unlock"); _winch.Control.Unlock(); break;
             case nameof(SwitchLock): WinchCommands.Add(_winch, "Switch lock"); _winch.Control.SwitchLock(); break;
+            case nameof(FreeSpool): _winch.SetFreeSpool(FreeSpool); break;
             case nameof(Attraction): _winch.SetAttraction(Attraction); break;
             case nameof(AutoLock): _winch.SetAutoLock(AutoLock); break;
             case nameof(Attachment): _winch.SetAttachment(Attachment); break;

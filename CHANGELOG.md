@@ -1,15 +1,22 @@
 # Changelog
 
+## 0.10.0 - Free Spool and storm wind, alpha
+
+For Space Engineers 2 4.1.1.97, single player. Worlds and blueprints from earlier versions load as they are.
+
+### New
+
+- **Free Spool:** a switch that lets the cable run out freely when something pulls it.
+- **Storm wind:** storms now blow on cables and free magnetic heads.
+
 ## 0.9.2 - smoother cables, alpha
 
 For Space Engineers 2 4.1.1.97, single player. Worlds and blueprints from 0.9.0 and 0.9.1 load as they are.
 
-- Moving and slack cables are drawn smoothly and in their real place. Before, they could jump, flicker or show through blocks.
-- A cable comes out of the nozzle and the head properly, and a loose cable that is wound in looks like it.
-- Slack cables lie in softer bends instead of sharp corners.
-- Cables no longer sink into loose wreckage in ordinary use.
-- Slack cables that lie still cost very little performance. They react at once when something moves them.
-- No more short hitch every 10 seconds with a winch near a large grid that has a rotor, hinge or piston.
+- Smoother looking cables.
+- Slack cables bend more naturally.
+- Cables no longer sink into wreckage in normal use.
+- Better performance with resting cables.
 
 ## 0.9.1 - fixes, alpha
 

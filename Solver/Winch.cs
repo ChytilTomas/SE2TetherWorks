@@ -2,7 +2,7 @@ using Keen.VRage.Library.Mathematics;
 
 namespace SE2TetherWorks.Solver;
 
-internal enum WinchState { Docked, Deploying, Retracting, Holding, Stalled, BrakeOverload, NoPower, MagneticOverload, BrokenCable, NoCable }
+internal enum WinchState { Docked, Deploying, Retracting, Holding, Stalled, BrakeOverload, NoPower, MagneticOverload, BrokenCable, NoCable, FreeSpool }
 /// <summary>Locked: the head holds on to a grid. Fixed: the cable is fixed to a grid instead of ending in a head (tests). Gone: lost with the broken cable.</summary>
 internal enum HeadState { Docked, Undocking, Free, Docking, Locked, Fixed, Gone }
 /// <summary>What keeps a winch from winding in with all its pull. Head: the free head is caught. Cable: more than half of the pull stays on the way, the cable is trapped. Load: too heavy, or something holds it; which of the two nobody can tell from here.</summary>
@@ -17,7 +17,8 @@ internal enum MagnetState { Docked, Unlocked, Seeking, Attracting, Ready, Locked
 /// Motor, brake and head of one winch. It decides how fast the drum should turn and how strong motor and brake are; what then happens is found by the
 /// solver together with the cable (<see cref="Drum"/>). Nothing here ever holds or moves a grid.
 ///
-/// The brake is closed whenever the motor does not run, and needs no electricity. Whatever stops the motor against the player's will (no electricity,
+/// The brake is closed whenever the motor does not run, and needs no electricity. The one exception is a drum that is let go (<see cref="LetsGo"/>).
+/// Whatever stops the motor against the player's will (no electricity,
 /// switched off, stalled) also forgets the command: it takes a new one to move again.
 ///
 /// Electricity: work at the drum divided by the efficiency, plus the controls while it runs. A load that pulls cable out gives nothing back, that work
@@ -140,6 +141,13 @@ internal sealed class Winch
     /// <summary>So much cable, m, can be let out after a jam whatever the player's limit says.</summary>
     private const double Relief = 2;
 
+    /// <summary>The drum is let go in this tick.</summary>
+    public bool RunsFree { get; private set; }
+    /// <summary>Since it was let go the motor has not taken hold of it again: it turns alone.</summary>
+    private bool _loose;
+    /// <summary>A drum that is let go is braked by all there is once it runs so much faster than it may, m/s.</summary>
+    private const double Above = 1;
+
     private double _magnetDemand, _magnetPaid;
     private int _magnetWithout, _magnetOver;
     private bool _magnetGranted;
@@ -209,7 +217,7 @@ internal sealed class Winch
         (Length, Drum.Rate, Drum.Force, Drum.Burnt, Drum.Dragged) = (0, 0, 0, 0, false);
         (Load, BrakeLoad, Power, Demand, MagnetLoad, MagnetUse, _magnetDemand, _magnetPaid) = (0, 0, 0, 0, 0, 0, 0, 0);
         (Trouble, MagnetTrouble, MagnetOverloaded, MagnetPulls, Attracting, Seated, ToAnchor, Brake) = (null, null, false, false, false, false, false, true);
-        (_running, _granted, _stalled, _charge, _slow, _without, _magnetOver) = (false, false, false, 0, 0, 0, 0);
+        (_running, _granted, _stalled, _charge, _slow, _without, _magnetOver, RunsFree, _loose) = (false, false, false, 0, 0, 0, 0, false, false);
         (Jam, Held, _relief, _tried) = (JamKind.None, 0, 0, 0);
         Control.Disabled = true;
     }
@@ -340,13 +348,20 @@ internal sealed class Winch
         (Cable, Head, HeadState, State, Length) = (null, null, HeadState.Docked, WinchState.Docked, 0);
         (Drum.Rate, Drum.Force, Drum.Burnt, Drum.Stretch, Drum.Dragged) = (0, 0, 0, 0, false);
         (Trouble, Attracting, Ready, NotReady, ComingHome, Brake) = (null, false, false, null, false, true);
-        (_running, _granted, _stalled, _moved, _slow, _without, _rateBefore) = (false, false, false, false, 0, 0, 0);
+        (_running, _granted, _stalled, _moved, _slow, _without, _rateBefore, RunsFree, _loose) = (false, false, false, false, 0, 0, 0, false, false);
         (Jam, Held, _relief, _tried, _away, Demand, _magnetDemand) = (JamKind.None, 0, 0, 0, 0, 0, 0);
     }
     /// <summary>How often that was done.</summary>
     public int Resets { get; private set; }
 
     private void Stop(string why) { Control.UseUp(); _running = false; Trouble = why; }
+
+    /// <summary>
+    /// Is there somebody who wants the drum let go, and against which drag, N? Null: nobody, or it cannot be now. Whoever else is to draw cable off by hand, an engineer with the head for one, is asked here and
+    /// nowhere else: the way out, the braking before the end and every limit are then the same. Not while the head is in the housing: there it stays. Not from the longest length on either: there the brake
+    /// is closed and has its full force, as ever, and what is too much for it, for the magnet or for the cable is so as ever.
+    /// </summary>
+    private double? LetsGo(WinchSettings s, double longest) => !SwitchedOn || Cable == null || Length >= longest - 1e-6 ? null : Control.FreeSpool ? s.FreeDragN : null;
 
     /// <summary>
     /// Before the cables are solved: how fast the drum should turn in this tick, and how strong motor and brake are.
@@ -357,7 +372,6 @@ internal sealed class Winch
     {
         if (Broken) { _available = available; return; }
         var s = all.Winch;
-        Drum.Mass = s.DrumMassKg;
         paid = double.IsFinite(paid) ? Math.Max(0, paid) : 0;
         paid = MagnetBefore(s, paid, available);
         _charge += paid * h;
@@ -376,9 +390,18 @@ internal sealed class Winch
         if (_way != 0 && !wanted && Drum.Rate == 0) Control.Arrived();
         // Electricity: none for some ticks after having asked for it is a loss. A command alone does not open the brake.
         if (paid > 0) { _without = 0; _granted = true; }
-        else if (Demand > 0 && ++_without >= (_granted ? Patience : FirstPatience)) { Stop("no electricity"); _granted = false; _without = 0; wanted = false; }
+        else if (Demand > 0 && ++_without >= (_granted ? Patience : FirstPatience))
+        {   // a switch that has never yet let the drum go waits for its electricity: so does one that was saved with the world
+            if (!Control.FreeSpool || RunsFree) Stop("no electricity");
+            _granted = false; _without = 0; wanted = false;
+        }
         bool powered = _granted && SwitchedOn;
         _running = wanted && powered;
+        if (RunsFree && !powered) Control.FreeSpool = false;
+        var drag = LetsGo(s, longest);
+        RunsFree = drag != null && powered && Drum.Rate >= 0;       // a drum that winds in comes to rest first
+        _loose = RunsFree || _loose && (_running ? Drum.Rate > s.SpeedOut : Drum.Rate > 0);
+        Drum.Mass = s.DrumMassKg * (_loose ? Drum.Bare : 1);
         if (HeadState != HeadState.Free || Length > Home + s.GuideM) ComingHome = false;
         else if (_running && _way < 0 && Length < Home && Length < Detour * _away + s.GuideM) ComingHome = true;
         if (_running && _way < 0) _relief = 0;       // what was let out to free it comes in again, and from then on the player's limit counts
@@ -386,10 +409,11 @@ internal sealed class Winch
         double before = Drum.Rate, power = powered ? Math.Min(s.PowerW, _charge / (4 * h)) * s.Efficiency : 0;      // at the cable, W
         double goal = !_running ? 0 : _way > 0 ? Math.Min(s.SpeedOut, Control.Pace) : -Math.Min(s.SpeedIn, Control.Pace);
         // The motor brings the drum to rest as evenly as it starts it. Without it the brake does.
-        double change = (_running || powered && before != 0 ? s.Acceleration : Math.Min(s.BrakeDeceleration, s.BrakeHoldN / Drum.Mass)) * h;
+        double change = (_running || powered && before != 0 && !_loose ? s.Acceleration : Math.Min(s.BrakeDeceleration, s.BrakeHoldN / Drum.Mass)) * h;
         if (goal > before && goal > 0) change = Math.Min(change, Math.Min(s.PullN, power / Math.Max(before, 0.05)) / Drum.Mass * h);
         double rate = before + Math.Clamp(goal - before, -change, change);
         double Most(double room) => Math.Min(Math.Sqrt(2 * s.Acceleration * room), room / h);
+        if (RunsFree) rate = 0;       // nothing is asked of it: how fast it runs is found with the cable
         double most = Most(Math.Max(0, rate > 0 ? longest - Length : Length - least));
         if (_moved) most = Math.Min(Math.Max(most, Math.Abs(before) - change), Most(Math.Max(0, rate > 0 ? all.MaxLengthM - Length : Length - (HeadState == HeadState.Locked ? 0.8 * s.GuideM : End(all)))));      // as evenly as ever, past the new limit if need be, never past the end of the drum
         rate = Math.Clamp(rate, -most, most);
@@ -399,9 +423,10 @@ internal sealed class Winch
         Drum.MostPower = power;
         Drum.Clutch = 1.05 * s.PullN;
         Drum.MostHolding = s.BrakeHoldN;
+        (Drum.Free, Drum.Drag, Drum.Fastest, Drum.Grip) = (RunsFree, Math.Min(drag ?? 0, s.BrakeHoldN), Most(Math.Max(0, longest - Length)), s.BrakeHoldN / Above);       // so it comes to the longest length as evenly as the motor brings it there
         Length += rate * h;
         Drum.Left = Math.Max(0, all.MaxLengthM - Length);
-        Brake = !_running && !(powered && before != 0);
+        Brake = !RunsFree && !_running && (_loose || !(powered && before != 0));
         _available = available;
         if (Cable is { } c) { c.RestLength = Length; c.LengthRate = rate; }
         else
@@ -431,13 +456,13 @@ internal sealed class Winch
         _charge = Math.Max(0, _charge - Power * h);
         Power += _magnetPaid;
         Electricity += Power * h;
-        Load = on ? Math.Max(0, force) / s.PullN : 0;
-        BrakeLoad = Brake ? Math.Abs(force) / s.BrakeHoldN : 0;
-        bool slips = Drum.Dragged && rate > 1e-4;
+        Load = on && !RunsFree ? Math.Max(0, force) / s.PullN : 0;
+        BrakeLoad = Brake || RunsFree ? Math.Abs(force) / s.BrakeHoldN : 0;
+        bool slips = Drum.Dragged && rate > 1e-4 && !RunsFree;
         if (slips) Slipped += rate * h;
 
         // what will be needed, and the store filled again; asked for as long as there is a command or the drum still turns under the motor
-        double need = Wanted(all) || !Brake && rate != 0 ? Math.Min(s.PowerW, used + Math.Max(0, Store * s.PowerW - _charge) / Store) + s.ControlPowerW : 0;
+        double need = RunsFree || LetsGo(s, Longest(all)) != null && !Wanted(all) ? s.ControlPowerW : Wanted(all) || !Brake && rate != 0 ? Math.Min(s.PowerW, used + Math.Max(0, Store * s.PowerW - _charge) / Store) + s.ControlPowerW : 0;
         if (need == 0 || Math.Abs(need - Demand) > 0.02 * Demand) Demand = need;       // the grid shares out anew after every change: not for a trifle, the store evens it out
         if (Demand == 0) { _granted = false; _without = 0; }
 
@@ -482,6 +507,7 @@ internal sealed class Winch
             : HeadState == HeadState.Docked && !_running ? WinchState.Docked
             : _running && _way > 0 ? WinchState.Deploying
             : _running ? WinchState.Retracting
+            : RunsFree ? WinchState.FreeSpool
             : MagnetOverloaded ? WinchState.MagneticOverload
             : !_available || Trouble != null ? WinchState.NoPower
             : WinchState.Holding;

@@ -131,6 +131,8 @@ internal sealed class Tether(int id, double restLength)
     public HeadTouch? Touch { get; set; }
     /// <summary>What the cable itself may touch between its ends. Only for a flexible cable; null: it passes through everything.</summary>
     public CableTouch? Rub { get; set; }
+    /// <summary>The wind where it is. Null: none has blown there yet.</summary>
+    public Wind? Wind { get; set; }
 
     /// <summary>The cable's own shape. Null while it has none (straight cable, or not solved yet).</summary>
     public Chain? Chain { get; internal set; }

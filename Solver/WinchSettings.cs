@@ -17,6 +17,9 @@ internal sealed record WinchSettings
     public double Acceleration { get; init; } = 3;
     /// <summary>The brake holds the drum up to this pull; above, it slips.</summary>
     public double BrakeHoldN { get; init; } = 5e5;
+    /// <summary>What a drum that is let go resists with (Free Spool), as a share of the motor's pull: so a bigger one is harder to turn. Friction in bearings and seals, and a brake that only just drags, so that it does not run on by itself.</summary>
+    public double FreeDragShare { get; init; } = 0.0125;
+    internal double FreeDragN => FreeDragShare * PullN;
     /// <summary>How hard the brake stops a running drum, m/s².</summary>
     public double BrakeDeceleration { get; init; } = 4;
     /// <summary>Inertia of drum, gears and motor as felt at the cable, kg. The rotor of a 400 kW motor turns some 80 times per metre of cable: it alone makes tens of tonnes.</summary>
@@ -78,6 +81,7 @@ internal sealed record WinchSettings
         SpeedIn = range(SpeedIn, 0.05, 20, Default.SpeedIn, "Winch." + nameof(SpeedIn)),
         Acceleration = range(Acceleration, 0.1, 50, Default.Acceleration, "Winch." + nameof(Acceleration)),
         BrakeHoldN = range(BrakeHoldN, 1, 1e9, Default.BrakeHoldN, "Winch." + nameof(BrakeHoldN)),
+        FreeDragShare = range(FreeDragShare, 1e-4, 1, Default.FreeDragShare, "Winch." + nameof(FreeDragShare)),
         BrakeDeceleration = range(BrakeDeceleration, 0.1, 50, Default.BrakeDeceleration, "Winch." + nameof(BrakeDeceleration)),
         DrumMassKg = range(DrumMassKg, 10, 1e7, Default.DrumMassKg, "Winch." + nameof(DrumMassKg)),
         HeadMassKg = range(HeadMassKg, 1, 1e5, Default.HeadMassKg, "Winch." + nameof(HeadMassKg)),

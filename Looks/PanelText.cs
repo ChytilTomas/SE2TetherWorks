@@ -63,6 +63,8 @@ internal static class PanelText
         WinchState.BrakeOverload => "Brake slipping",
         _ when !w.SwitchedOn => "Off",
         WinchState.NoPower => "No power",
+        WinchState.FreeSpool => "Free Spool",
+        _ when w.Control.FreeSpool => w.Cable == null ? "Free Spool, extend the head first" : w.Length >= w.Control.MaxLength - .01 ? "Free Spool, at maximum length" : "Holding",
         WinchState.Docked => "Idle",
         _ => "Holding",
     };

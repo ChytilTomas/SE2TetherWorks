@@ -39,6 +39,7 @@ internal sealed class Rest
         public required TetherSettings? Own;
         public Vector3D A, B, GravityA, GravityB, FallsA, FallsB;
         public double Length, Radius, Friction;
+        public bool Free;
         public object? Housing;
         public HeadTouch? Touch;
         public Contact[] Surfaces = [];
@@ -51,6 +52,8 @@ internal sealed class Rest
     private readonly double _h;
     private int _ticks;
     private bool _same;
+    /// <summary>It is the wind that differs. If the cable lies as still in this one too, it rests again after the usual time; after one gust it has seen them all.</summary>
+    private bool _calm;
 
     private Rest(List<Tether> tethers, ReadOnlySpan<BodyState> before, ReadOnlySpan<BodyState> after, double h, Joints? joints)
     {
@@ -60,7 +63,7 @@ internal sealed class Rest
         for (int i = 0; i < _cables.Length; i++)
         {
             var t = tethers[i];
-            var c = _cables[i] = new Cable { Of = t, Own = t.Own, A = t.PointA, B = t.PointB, GravityA = t.GravityA, GravityB = t.GravityB, FallsA = t.FallsA, FallsB = t.FallsB, Length = t.RestLength, Touch = t.Touch };
+            var c = _cables[i] = new Cable { Of = t, Own = t.Own, A = t.PointA, B = t.PointB, GravityA = t.GravityA, GravityB = t.GravityB, FallsA = t.FallsA, FallsB = t.FallsB, Length = t.RestLength, Touch = t.Touch, Free = t.Drum?.Free == true };
             if (t.Touch is { } touch) c.Surfaces = touch.Contacts.AsSpan(0, touch.Count).ToArray();
             if (t.Rub is not { } rub) continue;
             (c.Radius, c.Friction, c.Housing) = (rub.Radius, rub.Friction, rub.Housing);
@@ -124,8 +127,9 @@ internal sealed class Rest
         foreach (var rest in all)
         {
             bool looks = ++rest._ticks % Looks == 0;
+            rest._calm = false;
             rest._same = !looks && rest.Same(tethers, bodies, h, joints);
-            if (!rest._same) rest.Wake(looks);
+            if (!rest._same) rest.Wake(looks, rest._calm);
         }
         foreach (var rest in all) if (rest._same) rest.Again(bodies);
         var others = new List<Tether>();
@@ -134,7 +138,8 @@ internal sealed class Rest
     }
 
     /// <param name="calm">They were still, and may rest again with the next solution.</param>
-    private void Wake(bool calm) { foreach (var c in _cables) { c.Of.Rest = null; c.Of.Rub?.Renews(); if (!calm) c.Of.Calm = 0; } }
+    /// <param name="wind">It blows as it has not yet while they lay there: what they have seen still counts.</param>
+    private void Wake(bool calm, bool wind = false) { foreach (var c in _cables) { c.Of.Rest = null; c.Of.Rub?.Renews(); if (!calm) c.Of.Calm = wind ? Math.Min(c.Of.Calm, 2) : 0; } }
 
     /// <summary>A cable that could rest at all. Not without gravity: there it goes to where it stays by its own stiffness alone, so slowly that it would be stopped on the way (test ClassBends).</summary>
     private static bool Ready(Tether t, ReadOnlySpan<BodyState> bodies) =>
@@ -150,8 +155,9 @@ internal sealed class Rest
         for (int i = 0; i < _cables.Length; i++)
         {
             var (t, c) = (mine[i], _cables[i]);
-            if (!ReferenceEquals(t, c.Of) || !Ready(t, bodies) || t.RestLength != c.Length || !ReferenceEquals(t.Touch, c.Touch) || !ReferenceEquals(t.Own, c.Own) && t.Own != c.Own) return false;
+            if (!ReferenceEquals(t, c.Of) || !Ready(t, bodies) || t.RestLength != c.Length || (t.Drum?.Free == true) != c.Free || !ReferenceEquals(t.Touch, c.Touch) || !ReferenceEquals(t.Own, c.Own) && t.Own != c.Own) return false;
             if (Far(t.PointA, c.A, Moved) || Far(t.PointB, c.B, Moved) || Odd(t.GravityA, c.GravityA) || Odd(t.GravityB, c.GravityB) || Far(t.FallsA, c.FallsA, Sped) || Far(t.FallsB, c.FallsB, Sped)) return false;
+            if (t.Wind?.Known() == false) { _calm = true; return false; }
             if (t.Touch is { } touch)
             {
                 if (touch.Count != c.Surfaces.Length) return false;
@@ -217,6 +223,7 @@ internal sealed class Rest
         foreach (var t in solved)
         {
             t.Calm = Ready(t, after) && t.BrokeAt == 0 && t.Chain!.Stays(t.RestLength, Stirs) ? t.Calm + 1 : 0;
+            t.Wind?.LiesIn(first: t.Calm <= 1);
             if (t.Calm < Waits) continue;
             // It has not gone anywhere for long, but a loose piece rattles between it and the ground, and it trembles with it, for ever. The trembling is stopped, and it rests with the first tick that is in balance.
             if (t.Chain!.Slower(Fast)) any = true; else { t.Chain.Calms(); t.Calm = Waits - 1; }

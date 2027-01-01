@@ -9,7 +9,7 @@ internal enum WinchWish { None, Lock, Unlock, SwitchLock, Reset }
 ///
 /// Two kinds of command. Extend, Retract and Reverse run until a limit, Stop, or trouble. A held one runs as long as its holder holds it. The newest
 /// command counts, whoever gives it; Stop ends any; letting go ends only what one holds oneself. After trouble (no electricity, stalled, switched
-/// off) the command is used up: only a new one moves the winch again.
+/// off) the command is used up: only a new one moves the winch again. Besides, <see cref="FreeSpool"/>: a switch, which the commands end.
 ///
 /// The magnet has controls of its own, and neither of the two touches the other; as at the game's landing gear and magnetic plate. Two settings that stay as they are
 /// set, each for itself: <see cref="Attraction"/> pulls and never locks, <see cref="AutoLock"/> locks what touches properly. And commands for once: Lock, Unlock, Switch Lock,
@@ -49,7 +49,14 @@ internal sealed class WinchControl
     public void Retract() => Take(null, -1);
     /// <summary>The other way than now, or than the last time. A winch that has never moved extends.</summary>
     public void Reverse() => Take(null, _last == 0 ? 1 : -_last);
-    public void Stop() => (_holder, _way, UsedUp) = (null, 0, false);
+    public void Stop() => (_holder, _way, UsedUp, _freeSpool) = (null, 0, false, false);
+
+    /// <summary>
+    /// The drum is let go: whatever pulls at the cable draws it out, and nothing winds it in. Switched on it ends any command, and every command to the motor ends it, Stop too: the newest counts. Switched off
+    /// it starts nothing. Trouble ends it once the drum has run free (<see cref="Winch"/>): what hangs there must not fall by itself when the electricity is back.
+    /// </summary>
+    public bool FreeSpool { get => _freeSpool; set { if (_freeSpool == value || value && Disabled) return; if (value) Stop(); _freeSpool = value; } }
+    private bool _freeSpool;
 
     /// <summary>To be called once when somebody begins to hold, not again and again: it is a new command each time.</summary>
     public void Hold(object holder, int way) => Take(holder, Math.Sign(way));
@@ -94,6 +101,6 @@ internal sealed class WinchControl
     private void Take(object? holder, int way)
     {
         if (way == 0 || Disabled) { Stop(); return; }
-        (_holder, _way, _last, UsedUp) = (holder, way, way, false);
+        (_holder, _way, _last, UsedUp, _freeSpool) = (holder, way, way, false, false);
     }
 }
